@@ -176,6 +176,24 @@
 - 适用范围：所有随包分发 Markdown 的 skill 与专家团产物；尤其把工厂通用手册、跨项目模板原样复制进产物时
 - 首次解决记录：2026-12-03，iso-figure-forge 1.0.1 被驳回（risk-playbook.md 引用「合规审查员」而成员中无此角色），通用化表述后 1.0.3 重传
 
+### 删除子功能后残留痕迹（断链 / 悬空环境变量 / 零引用依赖）
+- 风险类别：可整改
+- 触发条件：Phase 0.5 精简时删除了某个子功能目录（如 `scripts/image_gen/`），但只删了目录本身，没有回头清除文档里的目录条目、frontmatter 中的专属环境变量/API Key、`requirements.txt` 中仅为该子功能服务的依赖
+- 根因：删除动作只覆盖文件，未覆盖"引用"。残留的 `image_gen/` 断链、`DASHSCOPE_API_KEY` 悬空声明、为 0 引用的 `scikit-learn`/`requests` 会造成：文档引用指向不存在的对象（违反 spec-checklist A12）、暗示技能仍具备已删除能力（描述不实）、依赖声明与实现不符。知识库 07 数据合规与平台"描述与实际一致"要求
+- 解决步骤：1) 删除子功能目录后，用 `grep -rEni "<被删目录名>|<相关环境变量>|<相关品牌词>" . --exclude-dir=.git` 全仓扫描；2) 清除文档中的目录条目、用法说明、目录树展示；3) 删除 frontmatter/正文里为该子功能声明的环境变量与依赖；4) 对 `requirements.txt` 每个保留依赖跑 `grep -rEn "import <模块>|from <模块>" scripts --include='*.py'`，零引用的一并删除；5) 清除示例代码/注释里绑定的品牌词；6) 精简结论记录「删子功能痕迹清单」
+- 验证方法：被删名称与关联词全仓零命中；每个保留依赖至少一处实际 import；SKILL.md 与 references 相对引用无断链（spec-checklist A13/C3）
+- 适用范围：所有在 Phase 0.5 删除整块子功能的 A 类项目，尤其是带专属环境变量或专属依赖的子功能
+- 首次解决记录：2026-12-03，data-flow-skill→insight-flow：删 `image_gen/` 后 scripts/README.md 仍残留 DASHSCOPE_API_KEY 与 image_gen 断链、requirements 残留 scikit-learn/requests，Phase 2 全部清除
+
+### 图表渲染外链与自动回退到在线服务
+- 风险类别：可整改
+- 触发条件：技能的图表渲染在缺少本地工具时自动回退到在线渲染服务（如 Mermaid 内容编码后传给 `mermaid.ink`），或通过运行时 CDN（如 `cdn.jsdelivr.net` 的 echarts.min.js）加载脚本。前者会把用户图表内容外发第三方，后者使渲染依赖外部网络
+- 根因：公约 2.8 数据合规要求数据用途告知与最小必要，未经明示同意把用户数据发送到第三方属于外带；同时"全部处理在本地完成"的类描述与运行时实际外发不符。用户明确要求此类能力"移除自动外发，仅本地"
+- 解决步骤：1) 删除渲染脚本里所有在线回退分支与网络相关 import（`urllib`/`base64`/`zlib` 等），改为本地工具缺失时抛出明确的安装提示，绝不自动外发；2) CDN 加载的第三方库改为随包分发：先用 `curl --noproxy '*'` 从可达镜像下载库文件到 `vendor/`，把 HTML 里的 `<script src="https://...">` 改为内联本地库内容；3) 第三方库按自身许可保留许可头，并写一份来源与许可说明（Apache-2.0/MIT 等）；4) 在 SKILL.md/README 顶部声明"全部在本地完成，不会发送到外部服务"
+- 验证方法：`grep -rEn "https?://|urlopen|urllib\.request|requests\.(get|post)" <产物> --include='*.py' --include='*.md' --include='*.json'` 零命中（排除 vendor 库内许可注释）；`python -m py_compile` 全部通过；模拟本地工具缺失时确认抛出提示而非发起网络请求
+- 适用范围：所有带可视化/图表渲染且出现在线回退或 CDN 外链的 A 类项目
+- 首次解决记录：2026-12-03，data-flow-skill→insight-flow：flowchart.py 移除 mermaid.ink 回退改为仅本地 npx；echarts_export.py 把 jsdelivr CDN 改为随包分发的 echarts.min.js（Apache-2.0，1MB）
+
 ## 写入规则
 
 - 只由主理人在风险成功解决并复审通过后追加。

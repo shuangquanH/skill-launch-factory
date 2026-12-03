@@ -26,6 +26,7 @@
 | A10 | zip 层级：`output/<新名字>.zip`，与产物目录同级，不在仓库内 | 实测：zip 自包含污染 | `find output/<新名字> -name '*.zip'` | 空；且 `output/<新名字>.zip` 解压后根目录为 `<新名字>/` |
 | A11 | 产物仓库目录不嵌套：`output/<新名字>/` 下直接是产物内容，不得出现 `output/<新名字>/<新名字>/` | 实测：clone 命令写法歧义 | `test -d output/<新名字>/<新名字> && echo NESTED \|\| echo OK` | 输出 OK。正确 clone：`cd output && git clone <url> <新名字>`；禁止先 mkdir 再 cd 进去 clone |
 | A12 | **随包文档的引用必须指向包内实际存在的对象**（文件、成员、资源）——文件引用见 C3；成员角色名引用见 B13。平台会交叉校验正文提到的角色是否在 `members` 中 | 实测驳回：内置文件缺失 | 见 B13 命令（专家团）；skill 用 `grep -oE '\]\([^)]+\)' SKILL.md` 逐个确认路径存在 | 无指向不存在对象的引用 |
+| A13 | **删子功能必须清干净它的"痕迹"**：删除一个子功能/目录后，不能只删目录本身，必须回头清除所有对它的引用——文档里的目录条目与用法说明、frontmatter 里的环境变量/依赖声明、`requirements.txt` 中仅为该子功能服务的依赖、示例代码与注释中的品牌词。否则会留下断链、悬空环境变量和为 0 引用的依赖 | 实测：data-flow-skill 测试，Phase 0.5 删了 image_gen/ 但 scripts/README.md 仍写 DASHSCOPE_API_KEY 与 image_gen/ 断链，requirements 残留 scikit-learn/requests | 删除子功能后对被删名称做全仓 grep：`grep -rEni "<被删目录名>\|<相关环境变量>\|<相关品牌词>" . --exclude-dir=.git`；对保留依赖逐个 `grep -rEn "import <模块>\|from <模块>" scripts --include='*.py'` 确认仍有引用 | 被删名称零命中；每个保留依赖至少有一处实际 import |
 
 ## B. 专家团专属规则（分支 B 执行）
 
