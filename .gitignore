@@ -1,0 +1,20 @@
+# 过程目录：不进入工厂仓库（产物、测试、参考资料、工作区、调试脚本各有用途，不随工厂包分发）
+output/
+product-test-space/
+reference-materials/
+working-space/
+test-scripts/
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.tmp
+*.log
+__pycache__/
+*.pyc
+
+# 本地环境
+.env
+*.local

@@ -1,0 +1,156 @@
+{
+  "name": "skill-launch-factory",
+  "expertType": "team",
+  "version": "1.0.0",
+  "description": "A six-role team that turns skill files, agent projects, or ideas into a publishable skill or expert team, backed by a git repository",
+  "author": {
+    "name": "shuangquanH",
+    "email": "shuangquanH@users.noreply.github.com"
+  },
+  "agents": [
+    "./agents/skill-launch-factory-team-lead.md",
+    "./agents/compliance-checker.md",
+    "./agents/project-architect.md",
+    "./agents/rename-engineer.md",
+    "./agents/dependency-engineer.md",
+    "./agents/package-builder.md"
+  ],
+  "agentName": "skill-launch-factory-team-lead",
+  "teamInfo": {
+    "leadAgent": "skill-launch-factory-team-lead",
+    "memberAgents": [
+      "compliance-checker",
+      "project-architect",
+      "rename-engineer",
+      "dependency-engineer",
+      "package-builder"
+    ]
+  },
+  "displayName": {
+    "en": "Skill Launch Factory",
+    "zh": "上架变现工厂"
+  },
+  "profession": {
+    "en": "Skill Launch Factory",
+    "zh": "上架变现工厂"
+  },
+  "displayDescription": {
+    "en": "Turns skill files, agent projects, or ideas into a publishable skill or expert team via compliance review, optimization, full renaming, dependency migration, and git-backed delivery",
+    "zh": "将技能文件或想法完成合规审查、架构优化、全量改名与依赖迁移，产出可上架的技能或专家团并托管到仓库"
+  },
+  "avatar": "avatars/team.png",
+  "categoryId": "02-Engineering",
+  "defaultInitPrompt": {
+    "en": "Check whether this project can be published and tell me why",
+    "zh": "帮我判断这个项目能否上架，并说明依据"
+  },
+  "plugin": "skill-launch-factory",
+  "tags": [
+    {
+      "en": "Publishing",
+      "zh": "上架发布"
+    },
+    {
+      "en": "Refactoring",
+      "zh": "代码重构"
+    },
+    {
+      "en": "Expert Team",
+      "zh": "专家团"
+    }
+  ],
+  "quickPrompts": [
+    {
+      "en": "Check whether this project can be published and tell me why",
+      "zh": "帮我判断这个项目能否上架，并说明依据"
+    },
+    {
+      "en": "Optimize, rename and migrate dependencies for this project, then commit it to git",
+      "zh": "把这个项目优化、改名并迁移依赖后提交到 git 仓库"
+    },
+    {
+      "en": "I have an idea, help me design and generate a publishable skill or expert team",
+      "zh": "我有一个想法，帮我设计并生成可上架的技能或专家团"
+    }
+  ],
+  "members": [
+    {
+      "id": "skill-launch-factory-team-lead",
+      "name": {
+        "en": "Factory Lead",
+        "zh": "工厂主理人"
+      },
+      "profession": {
+        "en": "Launch Pipeline Orchestrator",
+        "zh": "上架流水线总控"
+      },
+      "avatar": "avatars/team-lead.png",
+      "role": "lead"
+    },
+    {
+      "id": "compliance-checker",
+      "name": {
+        "en": "Compliance Reviewer",
+        "zh": "合规审查员"
+      },
+      "profession": {
+        "en": "Publishing Compliance Analyst",
+        "zh": "上架合规审查师"
+      },
+      "avatar": "avatars/compliance-checker.png",
+      "role": "member"
+    },
+    {
+      "id": "project-architect",
+      "name": {
+        "en": "Project Architect",
+        "zh": "项目架构师"
+      },
+      "profession": {
+        "en": "Efficient Architecture Optimizer",
+        "zh": "高效架构优化师"
+      },
+      "avatar": "avatars/project-architect.png",
+      "role": "member"
+    },
+    {
+      "id": "rename-engineer",
+      "name": {
+        "en": "Rename Engineer",
+        "zh": "改名工程师"
+      },
+      "profession": {
+        "en": "Full-Stack Identifier Rewriting Specialist",
+        "zh": "全量标识符改写工程师"
+      },
+      "avatar": "avatars/rename-engineer.png",
+      "role": "member"
+    },
+    {
+      "id": "dependency-engineer",
+      "name": {
+        "en": "Dependency Engineer",
+        "zh": "依赖工程师"
+      },
+      "profession": {
+        "en": "Dependency Migration Specialist",
+        "zh": "依赖迁移工程师"
+      },
+      "avatar": "avatars/dependency-engineer.png",
+      "role": "member"
+    },
+    {
+      "id": "package-builder",
+      "name": {
+        "en": "Package Builder",
+        "zh": "打包工程师"
+      },
+      "profession": {
+        "en": "Release Packaging Validator",
+        "zh": "发布打包校验师"
+      },
+      "avatar": "avatars/package-builder.png",
+      "role": "member"
+    }
+  ]
+}

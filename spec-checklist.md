@@ -1,0 +1,81 @@
+# 产物硬规则校验清单（spec-checklist）
+
+> **这份文件是工厂的唯一权威校验口径**，随专家团包分发，不受本机知识库外链限制。
+>
+> **为什么会有这份文件**：知识库按官方文档主题组织，报规则时需跨 04/07/01/02 多文件检索，且多处标注【未写明】【推断】；实测又发现官方文档没写的平台行为（设置文件字段、版本递增、鉴权审核、zip 层级）。把两类规则汇成一张扁平、可机器执行的清单，让**实际写文件、打包的成员**在落盘前逐项跑命令校验，避免"读知识库做判断的人不写文件、写文件的人不读规则"的传递衰减。
+>
+> **使用者**：项目架构师（Phase 2/5 落盘前）、打包工程师（Phase 5 校验）、合规审查员（Phase 1 判定与复审）。成员必须**实际调用工具读取本文件并逐项执行校验命令、贴出输出**，禁止凭记忆或目测判 PASS。
+>
+> **维护规则**：每条规则标注来源（知识库文件:行号 或 实测记录）。知识库标注【未写明】的项以**官方模板包 / 平台实测**为准，并把结论回填知识库对应主题文件。平台新驳回项解决后，同时更新本清单与 `risk-playbook.md`。
+
+---
+
+## A. 通用规则（skill 与专家团都执行）
+
+| # | 规则 | 来源 | 校验命令 / 方法 | PASS 条件 |
+|---|---|---|---|---|
+| A1 | 产物形态唯一：每次运行只产 skill 或专家团一种 | 工厂规则 | 检查 `output/<新名字>/` 目录结构 | 不同时出现两套完整结构 |
+| A2 | 新名字：小写字母+连字符 `^[a-z]+(-[a-z]+)*$`，无 test/demo/官方/认证等字样 | 知识库 04:121、07 | `grep -nE '[^a-z-]' <<< "$NAME"` | 无匹配 |
+| A3 | 许可文件全部保留：LICENSE / LICENSE* / COPYING* / NOTICE / AUTHORS / PATENTS / SECURITY.md | 知识库 01 公约 2.7.1、04 | `find <产物> -iname 'license*' -o -iname 'copying*' -o -iname 'notice*'` | 与原项目数量一致，无缺失 |
+| A4 | **一律剔除发布功能**（见 D 节专项） | 用户规则 2026-12-03 + 实测驳回 | 见 D 节扫描命令 | 零命中 |
+| A5 | 无硬编码凭证：sk-/ghp_/github_pat_/AKIA/AIza/api_key/secret/password | 知识库 07、实测 | `grep -rEni "sk-[a-zA-Z0-9]|ghp_|github_pat_|AKIA|AIza|api[_-]?key|secret|password" <产物> --include='*.md' --include='*.json' --include='*.js' --include='*.mjs' --include='*.py'` | 零命中（文档占位说明除外） |
+| A6 | 无自然语言鉴权引导（实测驳回项） | 实测：未声明鉴权驳回 | `grep -rEni "gh auth\|gh api\|GitHub CLI\|auth login\|setup-git" <产物>` | 零命中；确需鉴权则用 `plugin.json.dependencies` / `.mcp.json` 的 `auth.type:"token"`+`tokenSchema` 结构化声明 |
+| A7 | 无违规字样：官方/认证/VIP/第一/独家/保证/测试/test/demo | 知识库 07 | `grep -rEni "官方\|认证\|VIP\|第一\|独家\|保证\|测试\|test\|demo" <产物> --include='*.md' --include='*.json'` | 零命中（引用知识库说明性文字除外） |
+| A8 | 版本递增：首次 1.0.0；每次失败/驳回重传 patch+1（1.0.0→1.0.1） | 实测：平台拒绝重复版本号 | 读 `plugin.json.version` 与平台最新版本比对 | 严格大于平台版本 |
+| A9 | 版本说明：产物根 `版本说明.md` 倒序记录，重传新增本次修改说明；**不逐字抄违规原文** | 用户规则 2026-12-03 + 实测 | Read `版本说明.md` + 对其中文本跑 A4/A6 扫描 | 有该版本段落且敏感扫描零命中 |
+| A10 | zip 层级：`output/<新名字>.zip`，与产物目录同级，不在仓库内 | 实测：zip 自包含污染 | `find output/<新名字> -name '*.zip'` | 空；且 `output/<新名字>.zip` 解压后根目录为 `<新名字>/` |
+
+## B. 专家团专属规则（分支 B 执行）
+
+| # | 规则 | 来源 | 校验命令 / 方法 | PASS 条件 |
+|---|---|---|---|---|
+| B1 | 包结构必须项齐全：`.codebuddy-plugin/plugin.json`、`avatars/`、`agents/`、`setting.json`、`settings.json`、`README.md`、`risk-playbook.md` | 知识库 04:85-96 + 实测模板 | `ls` 逐项确认 | 全部存在 |
+| B2 | `setting.json` 与 `settings.json` 双文件，字段均为 `{"agent": "<主理人名>"}` 且非空 | **实测**：官方模板 `trading-team.zip` 用单数 `setting.json`+`agent`；知识库 04:105 标【未写明】 | `python -c "import json;[print(f,json.load(open(f)).get('agent')) for f in ['setting.json','settings.json']]"` | 两文件 agent 均非空且等于主理人名 |
+| B3 | `leadAgent` 只属于 `plugin.json.teamInfo`，不得出现在设置文件 | 实测 | `grep -rn leadAgent setting.json settings.json` | 零命中 |
+| B4 | `plugin.json` 必填字段：`name`/`expertType`/`version`/`description`/`author{name,email}`/`agents`/`agentName`/`displayName`/`profession`/`displayDescription`/`avatar`/`categoryId`/`defaultInitPrompt`/`plugin`/`tags`/`quickPrompts`/`members` | 知识库 04:119-188 | python 读 JSON 逐字段断言 | 无缺失 |
+| B5 | `name` kebab-case；`expertType:"team"`；`plugin` == `name`；`agentName` == `teamInfo.leadAgent` | 知识库 04:121-127、166 | python 断言 | 全部相等/合法 |
+| B6 | `displayDescription.zh` 中文**汉字数** 40–50（不是字符串长度！） | 知识库 04:162 + 实测口径 | `python -c "import re,json;d=json.load(open('.codebuddy-plugin/plugin.json'));print(len(re.findall(r'[\u4e00-\u9fff]',d['displayDescription']['zh'])))"` | 40–50 |
+| B7 | `tags` 固定 3 个、`quickPrompts` 固定 3 个 | 知识库 04:167-168 | python `len()` | 均为 3 |
+| B8 | `defaultInitPrompt` == `quickPrompts[0]`（整对象 en+zh 完全一致） | 知识库 04:165 | python `d['defaultInitPrompt']==d['quickPrompts'][0]` | True |
+| B9 | `categoryId` 取值合法（知识库 15 项之一） | 知识库 04:164、303-319 | 对照 04 列表 | 在列表内 |
+| B10 | 头像 512×512、单文件 ≤500KB；所有 `members[].avatar` 与 `plugin.json.avatar` 文件存在 | 知识库 04:59 + 实测 | `python` + Pillow 读尺寸；`Path(m['avatar']).exists()` | 尺寸/大小达标且文件齐全 |
+| B11 | `members` 含主理人(role=lead)+成员(role=member)；`agents` 数与 `members` 数一致；`teamInfo.memberAgents` ⊆ members 且不含主理人 | 知识库 04:178-188 + 实测 | python 断言 | 全部成立 |
+| B12 | 每个 `agents[]` 路径对应的 MD 存在，且 frontmatter 字段完整（name/description/displayName/profession） | 知识库 04:203-216 | 逐文件 Read + `ls` | 齐全 |
+
+## C. Skill 专属规则（分支 A 执行）
+
+| # | 规则 | 来源 | 校验命令 / 方法 | PASS 条件 |
+|---|---|---|---|---|
+| C1 | `SKILL.md` frontmatter 必填 8 项：name/display_name/display_name_en/description/description_zh/description_en/version/author | 知识库 03:192 | Read frontmatter 逐项 | 无缺失 |
+| C2 | `version` 语义化版本 | 知识库 03:130 | 正则 `^\d+\.\d+\.\d+$` | 匹配 |
+| C3 | 正文结构化，references/scripts 引用无断链 | 知识库 03 | `grep -oE '\]\([^)]+\)' SKILL.md` 逐个确认路径存在 | 无断链 |
+| C4 | 不得出现专家团专属目录（`.codebuddy-plugin/`、`avatars/`、`agents/`） | 工厂规则 | `ls -d <产物>/.codebuddy-plugin <产物>/agents 2>/dev/null` | 无输出 |
+
+## D. 发布功能专项剔除（A4 展开，**skill 与专家团一律执行**）
+
+> 用户规则 2026-12-03：生成或改造 skill / 专家团时，**一律剔除发布功能**——无论来源项目是否自带。发布功能不是核心能力，且是审核驳回的高发源（未声明鉴权、违规引流、数据外带）。
+
+**必须删除的文件/目录**（存在即删）：
+- `scripts/publish.mjs`、`scripts/publish.*`、`references/publish.md`、任何含 `publish`/`gallery`/`release` 的发布脚本与说明
+- 发布类 agent 定义与头像（如 `delivery-publisher.md` / `.png`）
+- 图库/画廊配置、CI 发布工作流、上传脚本
+
+**必须清除的文字**（改泛化表述，不保留功能描述）：
+- 图库/画廊/发布/上传到/推送到/代为发布/自动上传/图形画廊 等字样
+- 鉴权命令字面量（见 A6）——**版本说明里也不得抄写**（见 A9）
+
+**扫描命令**（产物根目录执行，排除 risk-playbook 中作为禁止性描述的豁免行）：
+```bash
+grep -rEni "publish\.mjs\|publish\.md\|delivery-publisher\|画廊\|图库\|gallery\|上传到\|推送到\|代为发布\|自动上传\|API/CLI\|gh auth\|gh api\|GitHub CLI\|auth login" . --include='*.md' --include='*.json' --include='*.mjs' --include='*.js' --include='*.py'
+```
+**PASS 条件**：除 `risk-playbook.md` 中明确作为禁止性/历史说明的豁免行外，零命中。
+
+---
+
+## 执行纪律（强制）
+
+1. **落盘前校验**：项目架构师 Phase 2、打包工程师 Phase 5 在写入 `output/<新名字>/` 后、提交 Git 前，必须 Read 本文件，按产物形态执行 A+B 或 A+C，逐项跑命令并贴出输出。
+2. **FAIL 即停**：任一项 FAIL 不得交付、不得提交，退回对应成员修复后重跑完整清单。
+3. **禁止目测**：可机器校验的项（字数、字段数、字段一致性、头像、版本号、敏感词）一律以命令输出为准，禁止"看起来没问题"式 PASS。
+4. **实测优先**：知识库【未写明】/【推断】与官方模板包或平台实测冲突时，以实测为准，并把结论回填知识库主题文件 + 本清单。
+5. **新规则回流**：平台驳回的新原因解决后，同时更新本清单、`risk-playbook.md`，并核对是否需要回填知识库。
