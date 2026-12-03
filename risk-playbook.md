@@ -194,6 +194,15 @@
 - 适用范围：所有带可视化/图表渲染且出现在线回退或 CDN 外链的 A 类项目
 - 首次解决记录：2026-12-03，data-flow-skill→insight-flow：flowchart.py 移除 mermaid.ink 回退改为仅本地 npx；echarts_export.py 把 jsdelivr CDN 改为随包分发的 echarts.min.js（Apache-2.0，1MB）
 
+### 包内目录层级超限导致上传解析失败
+- 风险类别：可整改
+- 触发条件：skill ZIP 内出现三级及以上目录（路径含 3 个及以上斜杠），如 `X/scripts/analysis/foo.py`、`X/scripts/mermaid/vendor/echarts.min.js`。平台在上传解析阶段即报「解析失败：目录层级超限 — Skill 包仅支持两级目录结构（根目录/二级目录/文件），请移除子目录嵌套」，无法进入审核
+- 根因：平台对 skill 包有硬层级限制，仅接受"根目录/二级目录/文件"。知识库 03 原文把"ZIP 内是否允许多级嵌套目录"标为【未写明】，工厂 spec-checklist A10 只校验 zip 最外层根目录唯一，未覆盖包内子目录深度，导致带三级目录的包被打成 zip 上传才暴露
+- 解决步骤：1) 把所有三级/四级目录提升为根目录下的单层目录（`scripts/analysis/`→`analysis/`、`scripts/visualization/matplotlib/`→`visualization/`、`scripts/mermaid/vendor/echarts.min.js`→`mermaid/echarts.min.js`）；2) 修正代码里的资源路径（如 `Path(__file__).parent/"vendor"/"echarts.min.js"`→`Path(__file__).parent/"echarts.min.js"`）与文档里的目录树、路径引用；3) 重新打包并重跑层级校验；4) 按版本规则递增版本号并补版本说明
+- 验证方法：`python -c "import zipfile;z=zipfile.ZipFile('output/<新名字>.zip');bad=[n for n in z.namelist() if not n.endswith('/') and n.count('/')>2];print(len(bad))"` 输出 0（spec-checklist A14）；Python 语法复检通过；资源路径功能验证通过
+- 适用范围：所有 skill 产物打包；专家团包尚未确认是否同样受限，暂按同一标准执行
+- 首次解决记录：2026-12-03，insight-flow 首次上传报目录层级超限，扁平化后 1.0.1 重传
+
 ## 写入规则
 
 - 只由主理人在风险成功解决并复审通过后追加。

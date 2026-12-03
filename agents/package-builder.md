@@ -235,6 +235,27 @@ print('packed:',out)
 
 验证：`unzip -t "output/<新名字>.zip"` 应全部 OK；解压后根目录直接是 `<新名字>/` 产物目录，无多余嵌套层级。确认 `output/<新名字>/` 仓库内没有 zip 文件（`find output/<新名字> -name "*.zip"` 应为空）。
 
+### 包内目录层级校验（硬规则，spec-checklist A14）
+打包后**必须**校验包内子目录深度。平台仅接受"根目录/二级目录/文件"结构（路径最多 2 个斜杠），三级及以上目录会在上传解析阶段直接报「目录层级超限」而失败。注意：上面"根目录唯一"的校验**不覆盖**包内子目录深度，两者都要做。
+
+校验命令（产物根目录执行）：
+```bash
+python -c "
+import os
+mx=0; deep=[]
+for root,dirs,files in os.walk('.'):
+    dirs[:]=[d for d in dirs if d!='.git']
+    for f in files:
+        p=os.path.join(root,f)
+        depth=p.replace('./','').count(os.sep)+1
+        if depth>mx: mx=depth
+        if depth>2: deep.append(p)
+print('最大层级:',mx,'| 超2级文件数:',len(deep))
+print(deep[:10])
+"
+```
+PASS 条件：`超2级文件数: 0`。若 FAIL，把三级/四级目录提升为根目录下的单层目录（如 `scripts/analysis/`→`analysis/`、`scripts/mermaid/vendor/f`→`mermaid/f`），同时修正代码里的资源路径与文档里的目录树/路径引用，改完重新打包并重跑本校验；随后按版本规则递增版本号并补版本说明。典型案例见 `risk-playbook.md`。
+
 ---
 
 ## 5. 交付说明（回传主理人）
