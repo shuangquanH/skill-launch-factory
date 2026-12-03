@@ -200,7 +200,7 @@
 - 根因：平台对 skill 包有硬层级限制，仅接受"根目录/二级目录/文件"。知识库 03 原文把"ZIP 内是否允许多级嵌套目录"标为【未写明】，工厂 spec-checklist A10 只校验 zip 最外层根目录唯一，未覆盖包内子目录深度，导致带三级目录的包被打成 zip 上传才暴露
 - 解决步骤：1) 把所有三级/四级目录提升为根目录下的单层目录（`scripts/analysis/`→`analysis/`、`scripts/visualization/matplotlib/`→`visualization/`、`scripts/mermaid/vendor/echarts.min.js`→`mermaid/echarts.min.js`）；2) 修正代码里的资源路径（如 `Path(__file__).parent/"vendor"/"echarts.min.js"`→`Path(__file__).parent/"echarts.min.js"`）与文档里的目录树、路径引用；3) 重新打包并重跑层级校验；4) 按版本规则递增版本号并补版本说明
 - 验证方法：`python -c "import zipfile;z=zipfile.ZipFile('output/<新名字>.zip');bad=[n for n in z.namelist() if not n.endswith('/') and n.count('/')>2];print(len(bad))"` 输出 0（spec-checklist A14）；Python 语法复检通过；资源路径功能验证通过
-- 适用范围：所有 skill 产物打包；专家团包尚未确认是否同样受限，暂按同一标准执行
+- 适用范围：**仅 skill 产物**。专家团产物不受此限制——官方专家团目录树含 `skills/{skill-name}/SKILL.md` 等三级路径，且 iso-figure-forge 专家团（最大 5 斜杠、96 个超两级文件）已成功上传进入审核，从未报层级超限。不得对专家团套用本规则，否则会破坏官方要求的 `skills/{skill-name}/` 结构
 - 首次解决记录：2026-12-03，insight-flow 首次上传报目录层级超限，扁平化后 1.0.1 重传
 
 ## 写入规则
