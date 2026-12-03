@@ -20,7 +20,7 @@
 | A4 | **一律剔除发布功能**（见 D 节专项） | 用户规则 2026-12-03 + 实测驳回 | 见 D 节扫描命令 | 零命中 |
 | A5 | 无硬编码凭证：sk-/ghp_/github_pat_/AKIA/AIza/api_key/secret/password | 知识库 07、实测 | `grep -rEni "sk-[a-zA-Z0-9]|ghp_|github_pat_|AKIA|AIza|api[_-]?key|secret|password" <产物> --include='*.md' --include='*.json' --include='*.js' --include='*.mjs' --include='*.py'` | 零命中（文档占位说明除外） |
 | A6 | 无自然语言鉴权引导（实测驳回项） | 实测：未声明鉴权驳回 | `grep -rEni "gh auth\|gh api\|GitHub CLI\|auth login\|setup-git" <产物>` | 零命中；确需鉴权则用 `plugin.json.dependencies` / `.mcp.json` 的 `auth.type:"token"`+`tokenSchema` 结构化声明 |
-| A7 | 无违规字样：官方/认证/VIP/第一/独家/保证/测试/test/demo | 知识库 07 | `grep -rEni "官方\|认证\|VIP\|第一\|独家\|保证\|测试\|test\|demo" <产物> --include='*.md' --include='*.json'` | 零命中（引用知识库说明性文字除外） |
+| A7 | 无违规字样：官方/认证/VIP/第一/独家/保证/测试/test/demo | 知识库 07 | `grep -rEni "官方\|认证\|VIP\|第一\|独家\|保证\|测试\|test\|demo" <产物> --include='*.md' --include='*.json'` | 零命中（引用知识库说明性文字除外）。**子串误报豁免（实测固化）**：英文 `test`/`demo` 用单词边界 `\b(test\|demo)\b` 复核——`latest`（含 test）、`contest`、`demonstrate` 等不算命中；中文「第一条/第一版」若为序号/行位置描述而非营销极限词，可豁免但须在结论中列出理由 |
 | A8 | 版本递增：首次 1.0.0；每次失败/驳回重传 patch+1（1.0.0→1.0.1） | 实测：平台拒绝重复版本号 | 读 `plugin.json.version` 与平台最新版本比对 | 严格大于平台版本 |
 | A9 | 版本说明：产物根 `版本说明.md` 倒序记录，重传新增本次修改说明；**不逐字抄违规原文** | 用户规则 2026-12-03 + 实测 | Read `版本说明.md` + 对其中文本跑 A4/A6 扫描 | 有该版本段落且敏感扫描零命中 |
 | A10 | zip 层级：`output/<新名字>.zip`，与产物目录同级，不在仓库内 | 实测：zip 自包含污染 | `find output/<新名字> -name '*.zip'` | 空；且 `output/<新名字>.zip` 解压后根目录为 `<新名字>/` |
