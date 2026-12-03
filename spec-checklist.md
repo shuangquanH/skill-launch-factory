@@ -16,7 +16,7 @@
 |---|---|---|---|---|
 | A1 | 产物形态唯一：每次运行只产 skill 或专家团一种 | 工厂规则 | 检查 `output/<新名字>/` 目录结构 | 不同时出现两套完整结构 |
 | A2 | 新名字：小写字母+连字符 `^[a-z]+(-[a-z]+)*$`，无 test/demo/官方/认证等字样 | 知识库 04:121、07 | `grep -nE '[^a-z-]' <<< "$NAME"` | 无匹配 |
-| A3 | 许可文件全部保留：LICENSE / LICENSE* / COPYING* / NOTICE / AUTHORS / PATENTS / SECURITY.md | 知识库 01 公约 2.7.1、04 | `find <产物> -iname 'license*' -o -iname 'copying*' -o -iname 'notice*'` | 与原项目数量一致，无缺失 |
+| A3 | 许可文件全部保留：LICENSE / LICENSE* / COPYING* / NOTICE / AUTHORS / PATENTS / SECURITY.md。**把原作者 LICENSE 一并上传到自己公开仓库不违规，反而是合规必需**——MIT 要求版权与许可声明随副本保留（LICENSE:12-13），公约 2.7.1 要求遵守开源许可证；删除才是违规。但保留≠获得新授权：不得声称代码原创、不得用新许可证替换原 LICENSE | 知识库 07:248-255（2.7.1）、产物 LICENSE:12-13 | `find <产物> -iname 'license*' -o -iname 'copying*' -o -iname 'notice*'` + Read 首行确认原作者版权声明仍在 | 与原项目数量一致、无缺失、原版权声明完整 |
 | A4 | **一律剔除发布功能**（见 D 节专项） | 用户规则 2026-12-03 + 实测驳回 | 见 D 节扫描命令 | 零命中 |
 | A5 | 无硬编码凭证：sk-/ghp_/github_pat_/AKIA/AIza/api_key/secret/password | 知识库 07、实测 | `grep -rEni "sk-[a-zA-Z0-9]|ghp_|github_pat_|AKIA|AIza|api[_-]?key|secret|password" <产物> --include='*.md' --include='*.json' --include='*.js' --include='*.mjs' --include='*.py'` | 零命中（文档占位说明除外） |
 | A6 | 无自然语言鉴权引导（实测驳回项） | 实测：未声明鉴权驳回 | `grep -rEni "gh auth\|gh api\|GitHub CLI\|auth login\|setup-git" <产物>` | 零命中；确需鉴权则用 `plugin.json.dependencies` / `.mcp.json` 的 `auth.type:"token"`+`tokenSchema` 结构化声明 |
@@ -24,6 +24,7 @@
 | A8 | 版本递增：首次 1.0.0；每次失败/驳回重传 patch+1（1.0.0→1.0.1） | 实测：平台拒绝重复版本号 | 读 `plugin.json.version` 与平台最新版本比对 | 严格大于平台版本 |
 | A9 | 版本说明：产物根 `版本说明.md` 倒序记录，重传新增本次修改说明；**不逐字抄违规原文** | 用户规则 2026-12-03 + 实测 | Read `版本说明.md` + 对其中文本跑 A4/A6 扫描 | 有该版本段落且敏感扫描零命中 |
 | A10 | zip 层级：`output/<新名字>.zip`，与产物目录同级，不在仓库内 | 实测：zip 自包含污染 | `find output/<新名字> -name '*.zip'` | 空；且 `output/<新名字>.zip` 解压后根目录为 `<新名字>/` |
+| A11 | 产物仓库目录不嵌套：`output/<新名字>/` 下直接是产物内容，不得出现 `output/<新名字>/<新名字>/` | 实测：clone 命令写法歧义 | `test -d output/<新名字>/<新名字> && echo NESTED \|\| echo OK` | 输出 OK。正确 clone：`cd output && git clone <url> <新名字>`；禁止先 mkdir 再 cd 进去 clone |
 
 ## B. 专家团专属规则（分支 B 执行）
 

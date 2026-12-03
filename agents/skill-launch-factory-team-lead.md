@@ -133,7 +133,13 @@ maxTurns: 200
 - **成功经验固化**：任一风险成功解决后，主理人必须把该风险写入专家团包根目录的 `risk-playbook.md`，字段为：风险名称、触发条件、根因、解决步骤、验证方法、适用范围。写入前先 Read 该文件避免重复；同类风险再次出现时，先让合规审查员读取手册并按已验证方案处理。
 - **合规通过后立即建仓（主理人亲自执行）**：
   1. 在 `https://github.com/shuangquanH` 下新建 **public** 仓库，仓库名取新名字（用 GitHub REST API `POST /user/repos`，`private: false`）。
-  2. `git clone` 到 `output/<新名字>/`。
+  2. clone 到 `output/<新名字>/`。**必须按以下固定命令执行，避免嵌套目录**：
+     ```bash
+     cd output
+     git clone https://github.com/shuangquanH/<新名字>.git <新名字>
+     ```
+     `<新名字>` 作为 clone 的目标目录名显式传入，结果就是 `output/<新名字>/`，其内容（含 `.git`）直接位于该目录，**不会**出现 `output/<新名字>/<新名字>/`。
+     **禁止**先 `mkdir output/<新名字>` 再 `cd` 进去执行不带目标名的 `git clone`——那才会产生 `output/<新名字>/<新名字>/` 嵌套。若该目录已存在且非空，先确认内容再决定是否复用，不得盲目 clone。
   3. 把 Phase 0.5 / Phase 1 的现有工作区内容复制进 `output/<新名字>/`，执行首次 `git add` + `git commit` + `git push`。
   4. 此后 Phase 2–5 的所有修改都直接在该仓库目录内进行，每次修改后立即提交。
 

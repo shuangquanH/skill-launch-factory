@@ -65,7 +65,7 @@
 1. 在 WorkBuddy 客户端导入本专家团（或先把本目录压缩成 zip 后创建专家团）。
 2. 用 quickPrompts 之一发起任务，说明输入来源：本地路径、网站 URL，或一个想法。
 3. 主理人会在 Phase 0 与你确认输入类型、产物形态（skill / 专家团）和新名字。
-4. 合规通过后，主理人立即在 GitHub 建 public 仓库并 clone 到 `output/<新名字>/`；此后每次修改都会 commit + push。
+4. 合规通过后，主理人立即在 GitHub 建 public 仓库并 clone 到 `output/<新名字>/`；此后每次修改都会 commit + push。clone 命令固定为 `cd output && git clone <url> <新名字>`（显式传目标目录名），结果直接是 `output/<新名字>/`，不要先 mkdir 再 cd 进去 clone，否则会嵌套成 `output/<新名字>/<新名字>/`。
 5. 若合规审查不通过，流程在 Phase 1 终止并给出原因，不建仓。
 6. 流程结束时，`output/<新名字>/` 与远端仓库都是干净完整的最终产物。
 
