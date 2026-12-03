@@ -258,6 +258,15 @@ print(deep[:10])
 ```
 PASS 条件：`超2级文件数: 0`。若 FAIL，把三级/四级目录提升为根目录下的单层目录（如 `scripts/analysis/`→`analysis/`、`scripts/mermaid/vendor/f`→`mermaid/f`），同时修正代码里的资源路径与文档里的目录树/路径引用，改完重新打包并重跑本校验；随后按版本规则递增版本号并补版本说明。典型案例见 `risk-playbook.md`。
 
+### 上传包体积校验（硬规则，spec-checklist A15，skill 与专家团都执行）
+打包后**必须**校验 ZIP ≤ 20MB。平台对上传包有 20MB 硬上限，超限直接拒绝、无法进入审核。注意：专家团虽豁免 A14 目录层级限制，但**不豁免体积限制**。
+
+```bash
+python -c "import os;p='output/<新名字>.zip';s=os.path.getsize(p);print('%.2f MB'%(s/1048576),'PASS' if s<20*1024*1024 else 'FAIL')"
+```
+
+PASS 条件：输出 `PASS`。若 FAIL：1) 不要只提高 zip compresslevel（JPEG/WebP/PNG 本身已压缩，6→9 级几乎无收益）；2) 用 Pillow 对图片重编码——长边限 1400px、JPEG quality≈80、WebP quality≈78、PNG optimize，**文件名与扩展名保持不变**以免引用断链，跳过动画图片；3) 重新打包，重跑体积校验 + A12/C3 引用校验 + A+B+D 全量清单；4) 按版本规则 patch+1 并补版本说明。典型案例见 `risk-playbook.md`。
+
 ---
 
 ## 5. 交付说明（回传主理人）
