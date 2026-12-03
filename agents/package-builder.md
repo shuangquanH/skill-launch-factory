@@ -163,6 +163,7 @@ for p in glob.glob('<团队目录>/avatars/*'):
 - [ ] 无硬编码 Token / 密钥：Grep 扫描 `sk-`、`ghp_`、`github_pat_`、`AKIA`、`AIza`、`token|secret|password|api_key|private_key` 等模式，确认无真实值
 - [ ] **无自然语言鉴权引导（硬规则，实测驳回项）**：产物内任何文本文件（含脚本、README、SKILL.md、agent 定义、risk-playbook）不得出现引导用户自行完成鉴权/登录/授权的自然语言或命令，例如 `gh auth login`、`gh api user`、`GitHub CLI`、`auth login`、`setup-git`、`请在...登录/授权/获取 token`。平台要求鉴权只能通过 `plugin.json.dependencies` 或 `.mcp.json` 的结构化声明（`auth.type: "token"` + `tokenSchema`），不得用文字让用户自己配置。命中即 FAIL，退回依赖工程师用结构化声明改写；若无真实鉴权需求，删除相关功能与全部引导文字。
 - [ ] **无画廊/发布功能残留（实测驳回项）**：产物内不得出现图库/画廊发布动作、上传入口或外链仓库，Grep 扫描 `publish.mjs`、`publish.md`、`delivery-publisher`、`画廊`、`图库`、`gallery`、`上传到`、`推送到`、`代为发布`、`自动上传`、`API/CLI`、`iso-figure-forge-gallery`；风险手册中作为「禁止性描述」出现的（如「不得推送到第三方」）可豁免，其余命中即 FAIL。
+- [ ] **随包文档角色名一致性（实测驳回项，见清单 B13）**：Grep 扫描 `合规审查员|项目架构师|改名工程师|依赖工程师|打包工程师|交付发布师`，所有随包 .md 零命中。工厂通用 `risk-playbook.md` 复制进产物前须把工厂专属角色名改为通用表述（「负责审查的成员」「负责实现的成员」等）；平台会交叉校验文档角色名是否在 `members` 中，不在即报「缺少必需资源：团队成员<角色名>（<文件>引用）」。通用角色「主理人」允许保留
 - [ ] 无违规字样：Grep 扫描 `官方|认证|VIP|第一|独家|保证|测试|test|demo|Demo|TEST`，确认无命中（引用知识库说明性文字除外，需在报告中注明）
 
 校验指令：
