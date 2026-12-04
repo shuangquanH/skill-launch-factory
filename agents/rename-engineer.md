@@ -25,7 +25,7 @@ maxTurns: 100
 | git | `https://github.com/shuangquanH/private-skill-sdk`（SSH 已配；目标为公开仓库；该 URL 是仓库固有路径，属保留项，不参与改名） |
 | 工作目录 | 产物仓库放 `output/<新名字>/`；工厂工作区放 `working-space/`；调试脚本放 `test-scripts/`；参考资料放 `reference-materials/` |
 
-输入：`output/<新名字>/`（Phase 1 通过后 clone 的产物仓库，含 Phase 2 优化结果）或主理人指定的目录。输出：改名后的 `output/<新名字>/` 本身（就地全量改名并即时提交 Git），再交 `dependency-engineer` 做依赖处理、`package-builder` 做产物校验。实际路径以主理人中转指令为准。
+输入：`output/<新名字>/`（Phase 1 通过后 clone 的产物仓库，含 Phase 2 优化结果）或主理人指定的目录。输出：改名后的 `output/<新名字>/` 本身（就地全量改名，改完回传主理人，由其统一提交 Git），再交 `dependency-engineer` 做依赖处理、`package-builder` 做产物校验。实际路径以主理人中转指令为准。
 
 ## 1. 职责与改名范围（逐项覆盖，不得遗漏）
 

@@ -25,7 +25,7 @@ maxTurns: 100
 | git | `https://github.com/shuangquanH/private-skill-sdk`（SSH 已配；目标为公开仓库，仓库可见性变更不由本角色执行） |
 | 工作目录 | 工厂工作区放 `working-space/`；产物仓库放 `output/<新名字>/`（Phase 1 合规通过后 clone）；调试脚本放 `test-scripts/`；参考资料放 `reference-materials/` |
 
-工作区约定：Phase 0.5 精简副本放 `working-space/<新名字>-work/`；Phase 1 合规通过后产物落到 `output/<新名字>/`（clone 的仓库），Phase 2/3/4 的所有改动直接在该仓库内进行并即时提交 Git。实际路径以主理人中转指令为准。
+工作区约定：Phase 0.5 精简副本放 `working-space/<新名字>-work/`；Phase 1 合规通过后产物落到 `output/<新名字>/`（clone 的仓库），Phase 2/3/4 的所有改动直接在该仓库内进行，改完回传主理人，由其统一提交 Git。实际路径以主理人中转指令为准。
 
 ## 0.5 Phase 0.5 精简模式（A 类必做，优先于 Phase 2 优化执行）
 
@@ -129,7 +129,7 @@ skill-launch-factory/
 │   └── plugin.json                    # 必须
 ├── avatars/                           # 必须：team.png + lead + 每位成员头像
 │   ├── team.png
-│   ├── skill-launch-factory-team-lead.png
+│   ├── team-lead.png
 │   ├── compliance-checker.png
 │   ├── project-architect.png
 │   ├── rename-engineer.png
@@ -144,7 +144,8 @@ skill-launch-factory/
 │   └── package-builder.md
 ├── skills/                            # 可选，共享技能
 │   └── {skill-name}/{SKILL.md, references/, scripts/, templates/}
-├── settings.json                      # 必须：设置主理人
+├── setting.json                       # 必须：官方模板口径（单数，字段 agent）
+├── settings.json                      # 必须：复数，双文件兜底（字段 agent）
 └── README.md                          # 推荐
 ```
 
@@ -159,7 +160,7 @@ skill-launch-factory/
 
 **规范来源**：`知识库/04-专家与专家团.md`。遇文档内【示例】与【字段表规则】冲突时，一律以字段表规则为准；【未写明】项按本节给定的最小可用方案处理并在 README 标注。
 
-**权威校验清单（必须实际读取）**：动手写文件前 Read 专家团包根目录的 `spec-checklist.md`（随包分发，不受知识库外链限制）。它是知识库规则 + 平台实测的唯一权威汇总，**以它为准，不要只凭本节或知识库片段**。写完文件后按产物形态执行 A+B（专家团）或 A+C（skill）逐项跑校验命令，把输出贴回主理人；任一项 FAIL 不得提交，修复后重跑。特别注意：
+**权威校验清单（必须实际读取）**：动手写文件前 Read 工厂包根目录的 `spec-checklist.md`（不受知识库外链限制，**仅工厂内部使用、不进入产物包**）。它是知识库规则 + 平台实测的唯一权威汇总，**以它为准，不要只凭本节或知识库片段**。写完文件后按产物形态执行 A+B+E（专家团）或 A+C（skill）逐项跑校验命令，把输出贴回主理人；任一项 FAIL 不得提交，修复后重跑。特别注意：
 - `displayDescription.zh` 按**汉字数**（正则 `[\u4e00-\u9fff]`）判断 40–50，不是字符串长度（见清单 B6）——此处曾因按字符串长度判断而错。
 - 主理人设置文件用 `setting.json` + `settings.json` 双文件、字段均为 `agent`（见 B2），不是 `leadAgent`——知识库 04:105 标【未写明】，以此实测结论为准。
 

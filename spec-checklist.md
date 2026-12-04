@@ -1,6 +1,6 @@
 # 产物硬规则校验清单（spec-checklist）
 
-> **这份文件是工厂的唯一权威校验口径**，随专家团包分发，不受本机知识库外链限制。
+> **这份文件是工厂的唯一权威校验口径**，随工厂专家团包分发（位于工厂包根目录，供成员 Read），**不进入产物包**——本清单含工厂专属角色名，若原样复制进产物会触发 B13「缺少必需资源」驳回。
 >
 > **为什么会有这份文件**：知识库按官方文档主题组织，报规则时需跨 04/07/01/02 多文件检索，且多处标注【未写明】【推断】；实测又发现官方文档没写的平台行为（设置文件字段、版本递增、鉴权审核、zip 层级）。把两类规则汇成一张扁平、可机器执行的清单，让**实际写文件、打包的成员**在落盘前逐项跑命令校验，避免"读知识库做判断的人不写文件、写文件的人不读规则"的传递衰减。
 >
@@ -15,20 +15,76 @@
 | # | 规则 | 来源 | 校验命令 / 方法 | PASS 条件 |
 |---|---|---|---|---|
 | A1 | 产物形态唯一：每次运行只产 skill 或专家团一种 | 工厂规则 | 检查 `output/<新名字>/` 目录结构 | 不同时出现两套完整结构 |
-| A2 | 新名字：小写字母+连字符 `^[a-z]+(-[a-z]+)*$`，无 test/demo/官方/认证等字样 | 知识库 04:121、07 | `grep -nE '[^a-z-]' <<< "$NAME"` | 无匹配 |
-| A3 | 许可文件全部保留：LICENSE / LICENSE* / COPYING* / NOTICE / AUTHORS / PATENTS / SECURITY.md。**把原作者 LICENSE 一并上传到自己公开仓库不违规，反而是合规必需**——MIT 要求版权与许可声明随副本保留（LICENSE:12-13），公约 2.7.1 要求遵守开源许可证；删除才是违规。但保留≠获得新授权：不得声称代码原创、不得用新许可证替换原 LICENSE | 知识库 07:248-255（2.7.1）、产物 LICENSE:12-13 | `find <产物> -iname 'license*' -o -iname 'copying*' -o -iname 'notice*'` + Read 首行确认原作者版权声明仍在 | 与原项目数量一致、无缺失、原版权声明完整 |
+| A2 | 新名字：小写字母+连字符 `^[a-z]+(-[a-z]+)*$`，无 test/demo/官方/认证等字样 | 知识库 04:121、07 | 见下方「A 节可执行命令集」A2 | 无匹配 |
+| A3 | 许可文件全部保留：LICENSE / LICENSE* / COPYING* / NOTICE / AUTHORS / PATENTS / SECURITY.md。**把原作者 LICENSE 一并上传到自己公开仓库不违规，反而是合规必需**——MIT 要求版权与许可声明随副本保留（LICENSE:12-13），公约 2.7.1 要求遵守开源许可证；删除才是违规。但保留≠获得新授权：不得声称代码原创、不得用新许可证替换原 LICENSE | 知识库 07:248-255（2.7.1）、产物 LICENSE:12-13 | 见下方「A 节可执行命令集」A3 | 与原项目数量一致、无缺失、原版权声明完整 |
 | A4 | **一律剔除发布功能**（见 D 节专项） | 用户规则 2026-12-03 + 实测驳回 | 见 D 节扫描命令 | 零命中 |
-| A5 | 无硬编码凭证：sk-/ghp_/github_pat_/AKIA/AIza/api_key/secret/password。**必须用严格模式**：真实 key 有长密钥体（`sk-[A-Za-z0-9]{20,}` 等），宽模式会误伤 `flask-conical`、`metamask-icon`、`sk-hynix`（厂商名）、`testing-library`、`-mask-`、`zendesk-icon` 等技术名词 | 知识库 07、实测 | `grep -rEni "sk-[A-Za-z0-9]{20,}\|ghp_[A-Za-z0-9]{20,}\|github_pat_[A-Za-z0-9_]{20,}\|AKIA[A-Z0-9]{12,}\|AIza[0-9A-Za-z_-]{30,}\|(api[_-]?key\|secret\|password)[\"']?\s*[:=]\s*[\"'][^\"']{16,}" <产物> --include='*.md' --include='*.json' --include='*.js' --include='*.mjs' --include='*.py'` | 严格模式零命中（文档占位说明除外）。宽模式命中但严格模式零命中的，逐条确认是技术名词后豁免 |
-| A6 | 无自然语言鉴权引导（实测驳回项） | 实测：未声明鉴权驳回 | `grep -rEni "gh auth\|gh api\|GitHub CLI\|auth login\|setup-git" <产物>` | 零命中；确需鉴权则用 `plugin.json.dependencies` / `.mcp.json` 的 `auth.type:"token"`+`tokenSchema` 结构化声明 |
-| A7 | 无违规字样：官方/认证/VIP/第一/独家/保证/测试/test/demo | 知识库 07 | `grep -rEni "官方\|认证\|VIP\|第一\|独家\|保证\|测试\|test\|demo" <产物> --include='*.md' --include='*.json'` | 零命中（引用知识库说明性文字除外）。**子串误报豁免（实测固化）**：英文 `test`/`demo` 用单词边界 `\b(test\|demo)\b` 复核——`latest`（含 test）、`contest`、`demonstrate` 等不算命中；中文「第一条/第一版」若为序号/行位置描述而非营销极限词，可豁免但须在结论中列出理由 |
+| A5 | 无硬编码凭证：sk-/ghp_/github_pat_/AKIA/AIza/api_key/secret/password。**必须用严格模式**：真实 key 有长密钥体（`sk-[A-Za-z0-9]{20,}` 等），宽模式会误伤 `flask-conical`、`metamask-icon`、`sk-hynix`（厂商名）、`testing-library`、`-mask-`、`zendesk-icon` 等技术名词 | 知识库 07、实测 | 见下方「A 节可执行命令集」A5 | 严格模式零命中（文档占位说明除外）。宽模式命中但严格模式零命中的，逐条确认是技术名词后豁免 |
+| A6 | 无自然语言鉴权引导（实测驳回项） | 实测：未声明鉴权驳回 | 见下方「A 节可执行命令集」A6 | 零命中；确需鉴权则用 `plugin.json.dependencies` / `.mcp.json` 的 `auth.type:"token"`+`tokenSchema` 结构化声明 |
+| A7 | 无违规字样：官方/认证/VIP/第一/独家/保证/测试/test/demo | 知识库 07 | 见下方「A 节可执行命令集」A7 | 零命中（引用知识库说明性文字除外）。**子串误报豁免（实测固化）**：英文 `test`/`demo` 用单词边界 `\b(test\|demo)\b` 复核——`latest`（含 test）、`contest`、`demonstrate` 等不算命中；中文「第一条/第一版」若为序号/行位置描述而非营销极限词，可豁免但须在结论中列出理由 |
 | A8 | 版本递增：首次 1.0.0；每次失败/驳回重传 patch+1（1.0.0→1.0.1） | 实测：平台拒绝重复版本号 | 读 `plugin.json.version` 与平台最新版本比对 | 严格大于平台版本 |
 | A9 | 版本说明：产物根 `版本说明.md` 倒序记录，重传新增本次修改说明；**不逐字抄违规原文** | 用户规则 2026-12-03 + 实测 | Read `版本说明.md` + 对其中文本跑 A4/A6 扫描 | 有该版本段落且敏感扫描零命中 |
-| A10 | zip 层级：`output/<新名字>.zip`，与产物目录同级，不在仓库内 | 实测：zip 自包含污染 | `find output/<新名字> -name '*.zip'` | 空；且 `output/<新名字>.zip` 解压后根目录为 `<新名字>/` |
-| A11 | 产物仓库目录不嵌套：`output/<新名字>/` 下直接是产物内容，不得出现 `output/<新名字>/<新名字>/` | 实测：clone 命令写法歧义 | `test -d output/<新名字>/<新名字> && echo NESTED \|\| echo OK` | 输出 OK。正确 clone：`cd output && git clone <url> <新名字>`；禁止先 mkdir 再 cd 进去 clone |
-| A14 | **包内目录最多两级（仅 skill 产物执行）**：skill 上传解析仅接受"根目录/二级目录/文件"结构，禁止三级及以上目录。注意 A10 只校验 zip 最外层根目录唯一，不覆盖包内子目录深度，两者必须同时校验。**专家团产物不执行本项**——官方专家团目录树含 `skills/{skill-name}/SKILL.md` 等三级路径，且 iso-figure-forge 专家团（最大 5 斜杠、96 个超两级文件）已成功上传进入审核，证明该限制只针对 skill | 实测驳回：insight-flow 上传解析失败「目录层级超限」；知识库 03【未写明】项回填；专家团豁免依据：知识库 04:77-82 官方目录树 + iso-figure-forge 上传实测 | 仅 skill：`python -c "import zipfile;z=zipfile.ZipFile('output/<新名字>.zip');bad=[n for n in z.namelist() if not n.endswith('/') and n.count('/')>2];print('超2级:',len(bad),bad)"`。专家团：跳过 | 仅 skill 要求输出 `超2级: 0`。违规例：`X/scripts/a/b.py`（3 斜杠）、`X/scripts/a/vendor/f.js`（4 斜杠）；合规例：`X/SKILL.md`、`X/references/a.md`（≤2 斜杠）。整改：把三级/四级目录提升为根目录下的单层目录，目录下直接放文件，并同步修正代码与文档中的路径引用 |
+| A10 | zip 层级：`output/<新名字>.zip`，与产物目录同级，不在仓库内 | 实测：zip 自包含污染 | 见下方「A 节可执行命令集」A10 | 空；且 `output/<新名字>.zip` 解压后根目录为 `<新名字>/` |
+| A11 | 产物仓库目录不嵌套：`output/<新名字>/` 下直接是产物内容，不得出现 `output/<新名字>/<新名字>/` | 实测：clone 命令写法歧义 | 见下方「A 节可执行命令集」A11 | 输出 OK。正确 clone：`cd output && git clone <url> <新名字>`；禁止先 mkdir 再 cd 进去 clone |
 | A12 | **随包文档的引用必须指向包内实际存在的对象**（文件、成员、资源）——文件引用见 C3；成员角色名引用见 B13。平台会交叉校验正文提到的角色是否在 `members` 中 | 实测驳回：内置文件缺失 | 见 B13 命令（专家团）；skill 用 `grep -oE '\]\([^)]+\)' SKILL.md` 逐个确认路径存在 | 无指向不存在对象的引用 |
-| A15 | **上传包 ≤ 20MB（skill 与专家团都执行）**：平台配置专家/skill 上传包体积上限 20MB，超限直接拒绝、无法进入审核。带大量参考图/素材的产物必须在打包前压到 20MB 以下 | 实测：page-craft-studio 首次上传 28.94MB 被拒 | `python -c "import os;p='output/<新名字>.zip';s=os.path.getsize(p);print('%.2f MB'%(s/1048576),'PASS' if s<20*1024*1024 else 'FAIL')"` | 输出 PASS。整改优先用**图片重编码**：长边限 1400px、JPEG/WebP 有损压缩、PNG optimize，文件名与扩展名保持不变（引用不断链）；仅提高 zip compresslevel 收益极小。压缩后重跑 A12/C3 确认资源引用仍有效，并按版本规则 patch+1 补版本说明 |
-| A13 | **删子功能必须清干净它的"痕迹"**：删除一个子功能/目录后，不能只删目录本身，必须回头清除所有对它的引用——文档里的目录条目与用法说明、frontmatter 里的环境变量/依赖声明、`requirements.txt` 中仅为该子功能服务的依赖、示例代码与注释中的品牌词。否则会留下断链、悬空环境变量和为 0 引用的依赖 | 实测：data-flow-skill 测试，Phase 0.5 删了 image_gen/ 但 scripts/README.md 仍写 DASHSCOPE_API_KEY 与 image_gen/ 断链，requirements 残留 scikit-learn/requests | 删除子功能后对被删名称做全仓 grep：`grep -rEni "<被删目录名>\|<相关环境变量>\|<相关品牌词>" . --exclude-dir=.git`；对保留依赖逐个 `grep -rEn "import <模块>\|from <模块>" scripts --include='*.py'` 确认仍有引用 | 被删名称零命中；每个保留依赖至少有一处实际 import |
+| A13 | **删子功能必须清干净它的"痕迹"**：删除一个子功能/目录后，不能只删目录本身，必须回头清除所有对它的引用——文档里的目录条目与用法说明、frontmatter 里的环境变量/依赖声明、`requirements.txt` 中仅为该子功能服务的依赖、示例代码与注释中的品牌词。否则会留下断链、悬空环境变量和为 0 引用的依赖 | 实测：data-flow-skill 测试，Phase 0.5 删了 image_gen/ 但 scripts/README.md 仍写 DASHSCOPE_API_KEY 与 image_gen/ 断链，requirements 残留 scikit-learn/requests | 见下方「A 节可执行命令集」A13 | 被删名称零命中；每个保留依赖至少有一处实际 import |
+| A14 | **包内目录最多两级（仅 skill 产物执行）**：skill 上传解析仅接受"根目录/二级目录/文件"结构，禁止三级及以上目录。注意 A10 只校验 zip 最外层根目录唯一，不覆盖包内子目录深度，两者必须同时校验。**专家团产物不执行本项**——官方专家团目录树含 `skills/{skill-name}/SKILL.md` 等三级路径，且 iso-figure-forge 专家团（最大 5 斜杠、96 个超两级文件）已成功上传进入审核，证明该限制只针对 skill | 实测驳回：insight-flow 上传解析失败「目录层级超限」；知识库 03【未写明】项回填；专家团豁免依据：知识库 04:77-82 官方目录树 + iso-figure-forge 上传实测 | 仅 skill：`python -c "import zipfile;z=zipfile.ZipFile('output/<新名字>.zip');bad=[n for n in z.namelist() if not n.endswith('/') and n.count('/')>2];print('超2级:',len(bad),bad)"`。专家团：跳过 | 仅 skill 要求输出 `超2级: 0`。违规例：`X/scripts/a/b.py`（3 斜杠）、`X/scripts/a/vendor/f.js`（4 斜杠）；合规例：`X/SKILL.md`、`X/references/a.md`（≤2 斜杠）。整改：把三级/四级目录提升为根目录下的单层目录，目录下直接放文件，并同步修正代码与文档中的路径引用 |
+| A15 | **上传包 严格小于 20MB（< 20971520 字节）（skill 与专家团都执行）**：平台配置专家/skill 上传包体积上限 20MB，超限直接拒绝、无法进入审核。带大量参考图/素材的产物必须在打包前压到 20MB 以下 | 实测：page-craft-studio 首次上传 28.94MB 被拒 | `python -c "import os;p='output/<新名字>.zip';s=os.path.getsize(p);print('%.2f MB'%(s/1048576),'PASS' if s<20*1024*1024 else 'FAIL')"` | 输出 PASS。整改优先用**图片重编码**：长边限 1400px、JPEG/WebP 有损压缩、PNG optimize，文件名与扩展名保持不变（引用不断链）；仅提高 zip compresslevel 收益极小。压缩后重跑 A12/C3 确认资源引用仍有效，并按版本规则 patch+1 补版本说明 |
+
+### A 节可执行命令集（表格内命令的权威副本，直接复制执行）
+
+> 表格单元格中的 `|` 需要加反斜杠做 Markdown 转义，直接复制执行会失效。以下命令块是唯一可执行副本。所有 `<产物>` / `<新名字>` 占位符须先替换为实际值。
+
+**A2（新名字合法性）**
+```bash
+echo "$NAME" | grep -qE '^[a-z]+(-[a-z]+)*$' || echo "FAIL: 命名不合规"
+echo "$NAME" | grep -qEi 'test|demo|官方|认证|VIP|第一|独家|保证' && echo "FAIL: 含禁用字样"
+```
+PASS：无任何输出。
+
+**A3（许可文件保留）**
+```bash
+find <产物> \( -iname 'license*' -o -iname 'copying*' -o -iname 'notice*' -o -iname 'authors*' -o -iname 'patents*' -o -iname 'security.md' \) -type f | sort
+```
+PASS：与原项目数量一致，且逐个 Read 首行确认原作者版权声明仍在。
+
+**A5（严格凭证模式）**
+```bash
+grep -rEniE "sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{12,}|AIza[0-9A-Za-z_-]{30,}|(api[_-]?key|secret|password)[\"']?[[:space:]]*[:=][[:space:]]*[\"'][^\"']{16,}" <产物> --include='*.md' --include='*.json' --include='*.js' --include='*.mjs' --include='*.py'
+```
+PASS：零命中（文档占位说明除外）。宽模式命中但严格模式零命中的，逐条确认是技术名词（`flask-conical`、`metamask-icon`、`sk-hynix`、`testing-library`、`-mask-`、`zendesk-icon`）后豁免。
+
+**A6（无鉴权引导）**
+```bash
+grep -rEniE 'gh auth|gh api|GitHub CLI|auth login|setup-git|登录|授权|获取.?token' <产物> --include='*.md' --include='*.json' --include='*.ts' --include='*.js' --include='*.py'
+```
+PASS：零命中；确需鉴权则用结构化声明。
+
+**A7（无违规字样 + 单词边界复核）**
+```bash
+grep -rEniE '官方|认证|VIP|第一|独家|保证|测试|test|demo' <产物> --include='*.md' --include='*.json'
+grep -rEniE '\b(test|demo)\b' <产物> --include='*.md' --include='*.json'
+```
+PASS：第一条命中时，逐条用第二条复核；`latest`、`contest`、`demonstrate` 等子串不算命中；中文「第一条/第一版」为序号时可豁免但须写明理由。
+
+**A10（zip 路径与解压根目录）**
+```bash
+test -f output/<新名字>.zip || echo "FAIL: zip 缺失"
+test -z "$(find output/<新名字> -name '*.zip' -print -quit)" || echo "FAIL: zip 自包含"
+python -c "import zipfile;z=zipfile.ZipFile('output/<新名字>.zip');r={n.split('/')[0] for n in z.namelist()};print('根目录:',r);print('PASS' if len(r)==1 else 'FAIL: 根目录不唯一')"
+```
+PASS：无 FAIL 输出，且解压根目录唯一。
+
+**A11（目录不嵌套）**
+```bash
+if [ -d output/<新名字>/<新名字> ]; then echo NESTED; else echo OK; fi
+```
+PASS：输出 OK。
+
+**A13（删子功能清痕迹）**
+```bash
+grep -rEniE '<被删目录名>|<相关环境变量>|<相关品牌词>' . --exclude-dir=.git
+```
+PASS：被删名称零命中。
 
 ## B. 专家团专属规则（分支 B 执行）
 
@@ -46,7 +102,14 @@
 | B10 | 头像 512×512、单文件 ≤500KB；所有 `members[].avatar` 与 `plugin.json.avatar` 文件存在 | 知识库 04:59 + 实测 | `python` + Pillow 读尺寸；`Path(m['avatar']).exists()` | 尺寸/大小达标且文件齐全 |
 | B11 | `members` 含主理人(role=lead)+成员(role=member)；`agents` 数与 `members` 数一致；`teamInfo.memberAgents` ⊆ members 且不含主理人 | 知识库 04:178-188 + 实测 | python 断言 | 全部成立 |
 | B12 | 每个 `agents[]` 路径对应的 MD 存在，且 frontmatter 字段完整（name/description/displayName/profession） | 知识库 04:203-216 | 逐文件 Read + `ls` | 齐全 |
-| B13 | **随包 .md 不得引用产物成员名单之外的具体角色名（实测驳回项）**：平台对随包文档做交叉引用校验，文档出现某角色名而 `members` 无此成员即报「资产包缺少必需资源：团队成员<角色名>（<文件>引用）」/「内置文件缺失」。典型：工厂通用手册原文塞进产物，里面的「合规审查员」在产物成员里不存在 | **实测驳回**（2026-12-03 iso-figure-forge）；知识库无此规则，属平台运行时行为 | `grep -rEn "合规审查员\|项目架构师\|改名工程师\|依赖工程师\|打包工程师\|交付发布师" . --include='*.md'` | 零命中（这些是工厂专属角色，不应出现在任何产物的随包文档；改写为「负责审查的成员」「负责实现的成员」等通用表述）。通用角色「主理人」不算成员身份引用，允许保留 |
+| B13 | **随包 .md 不得引用产物成员名单之外的具体角色名（实测驳回项）**：平台对随包文档做交叉引用校验，文档出现某角色名而 `members` 无此成员即报「资产包缺少必需资源：团队成员<角色名>（<文件>引用）」/「内置文件缺失」。典型：工厂通用手册原文塞进产物，里面的「合规审查员」在产物成员里不存在 | **实测驳回**（2026-12-03 iso-figure-forge）；知识库无此规则，属平台运行时行为 | 见下方「B13 可执行命令」 | 零命中（这些是工厂专属角色，不应出现在任何产物的随包文档；改写为「负责审查的成员」「负责实现的成员」等通用表述）。通用角色「主理人」不算成员身份引用，允许保留 |
+
+### B13 可执行命令（表格内命令的权威副本）
+
+```bash
+grep -rEnE '合规审查员|项目架构师|改名工程师|依赖工程师|打包工程师|交付发布师' <产物> --include='*.md'
+```
+PASS：零命中。通用角色「主理人」允许保留。
 
 ## C. Skill 专属规则（分支 A 执行）
 
@@ -72,7 +135,7 @@
 
 **扫描命令**（产物根目录执行，排除 risk-playbook 中作为禁止性描述的豁免行）：
 ```bash
-grep -rEni "publish\.mjs\|publish\.md\|delivery-publisher\|画廊\|图库\|gallery\|上传到\|推送到\|代为发布\|自动上传\|API/CLI\|gh auth\|gh api\|GitHub CLI\|auth login" . --include='*.md' --include='*.json' --include='*.mjs' --include='*.js' --include='*.py'
+grep -rEniE "publish\.mjs|publish\.md|delivery-publisher|画廊|图库|gallery|上传到|推送到|代为发布|自动上传|API/CLI|gh auth|gh api|GitHub CLI|auth login" . --include='*.md' --include='*.json' --include='*.mjs' --include='*.js' --include='*.py'
 ```
 **PASS 条件**：除 `risk-playbook.md` 中明确作为禁止性/历史说明的豁免行外，零命中。
 
@@ -80,14 +143,66 @@ grep -rEni "publish\.mjs\|publish\.md\|delivery-publisher\|画廊\|图库\|galle
 
 | # | 规则 | 来源 | 校验命令 / 方法 | PASS 条件 |
 |---|---|---|---|---|
-| E1 | 简报硬约束清单：主理人定义必须要求在需求澄清阶段逐条登记用户简报的硬约束（交付物清单、禁止代码、WebGL、审计轮次、增量实现、体量上限），并在每阶段复读核对 | 实测驳回：三项硬约束未落地 | `grep -n "硬约束清单\|规则优先级" agents/<主理人>.md` | 命中且含"每阶段复读核对" |
-| E2 | 阶段产出体量上限：设计类成员必须声明单阶段产出体量上限与"先回传摘要再展开"机制，避免卡死在中间阶段 | 实测驳回：50KB/76 solid 设计稿卡 Phase 2 | `grep -n "体量上限\|先回传摘要\|回传.*设计摘要" agents/*.md` | 命中且给出具体数值 |
-| E3 | 调度门禁：用户要求的能力（如 WebGL）必须在需求摘要中有显式字段，并在对应阶段设置为必经门禁；角色存在不等于会被调度 | 实测驳回：着色专家未出场 | `grep -n "webgl: true\|门禁\|未.*不得进入" agents/<主理人>.md` | 命中 |
-| E4 | 阶段串行具体化：禁止条款必须点名具体脚本/动作（如 Phase 5 前禁止 print.mjs），不能只写抽象的"禁止跳阶段" | 实测驳回：PDF 提前试跑 | `grep -n "Phase 5 之前\|禁止.*print.mjs\|禁止.*build.mjs" agents/<主理人>.md` | 命中 |
-| E5 | 审计轮次可检查：轮次上限必须与用户简报一致、且写明"达上限未通过不得进入交付/不得生成 PDF" | 实测驳回：用户要求 2 轮却写成 3 轮 | `grep -n "轮次.*2 轮\|上限.*不得.*PDF" agents/*.md` | 命中 |
-| E6 | 简报禁代码时的非代码产出路径：技能与成员定义必须提供"不写代码"的产出方式，不得只有代码化工艺惯例 | 实测驳回：11 个 js 代码块违反简报 | `grep -n "非代码产出路径\|禁止出现.*代码块\|纯文字.*表格" SKILL.md agents/*.md` | 命中 |
-| E7 | 参考文件完整读取：技能必须要求读取 references 完整内容，不得只读预览；且把关键规则列为强制项 | 实测驳回：craft.md 截断预览导致规则漏执行 | `grep -n "完整文件\|不得只读预览\|强制项" SKILL.md` | 命中 |
-| E8 | 增量实现约束：必须要求沿用示例的单位与函数结构做增量修改，禁止擅自改单位/拆函数/重构图层 | 实测驳回：px 改 mm、plate()/cell() 拆分 | `grep -n "增量实现\|沿用.*单位\|禁止.*拆" SKILL.md agents/*.md` | 命中 |
+| E1 | 简报硬约束清单：主理人定义必须要求在需求澄清阶段逐条登记用户简报的硬约束（交付物清单、禁止代码、WebGL、审计轮次、增量实现、体量上限），并在每阶段复读核对 | 实测驳回：三项硬约束未落地；对应 risk-playbook.md「专家行为规则缺失导致实测运行驳回」条目 | 见下方「E 节可执行命令集」E1 | 命中且含"每阶段复读核对" |
+| E2 | 阶段产出体量上限：设计类成员必须声明单阶段产出体量上限与"先回传摘要再展开"机制，避免卡死在中间阶段 | 实测驳回：50KB/76 solid 设计稿卡 Phase 2；对应 risk-playbook.md「专家行为规则缺失导致实测运行驳回」条目 | 见下方「E 节可执行命令集」E2 | 命中且给出具体数值 |
+| E3 | 调度门禁：用户要求的能力（如 WebGL）必须在需求摘要中有显式字段，并在对应阶段设置为必经门禁；角色存在不等于会被调度 | 实测驳回：着色专家未出场；对应 risk-playbook.md「专家行为规则缺失导致实测运行驳回」条目 | 见下方「E 节可执行命令集」E3 | 命中 |
+| E4 | 阶段串行具体化：禁止条款必须点名具体脚本/动作（如 Phase 5 前禁止 print.mjs），不能只写抽象的"禁止跳阶段" | 实测驳回：PDF 提前试跑；对应 risk-playbook.md「专家行为规则缺失导致实测运行驳回」条目 | 见下方「E 节可执行命令集」E4 | 命中 |
+| E5 | 审计轮次可检查：轮次上限必须与用户简报一致、且写明"达上限未通过不得进入交付/不得生成 PDF" | 实测驳回：用户要求 2 轮却写成 3 轮；对应 risk-playbook.md「专家行为规则缺失导致实测运行驳回」条目 | 见下方「E 节可执行命令集」E5 | 命中且与用户简报一致，达上限不得交付/不得生成 PDF |
+| E6 | 简报禁代码时的非代码产出路径：技能与成员定义必须提供"不写代码"的产出方式，不得只有代码化工艺惯例 | 实测驳回：11 个 js 代码块违反简报；对应 risk-playbook.md「技能工艺惯例与简报冲突」条目 | 见下方「E 节可执行命令集」E6 | 命中 |
+| E7 | 参考文件完整读取：技能必须要求读取 references 完整内容，不得只读预览；且把关键规则列为强制项 | 实测驳回：craft.md 截断预览导致规则漏执行；对应 risk-playbook.md「技能工艺惯例与简报冲突」条目 | 见下方「E 节可执行命令集」E7 | 命中 |
+| E8 | 增量实现约束：必须要求沿用示例的单位与函数结构做增量修改，禁止擅自改单位/拆函数/重构图层 | 实测驳回：px 改 mm、plate()/cell() 拆分；对应 risk-playbook.md「技能工艺惯例与简报冲突」条目 | 见下方「E 节可执行命令集」E8 | 命中 |
+
+### E 节可执行命令集（表格内命令的权威副本，直接复制执行）
+
+> 表格单元格中的 `|` 需要加反斜杠做 Markdown 转义，直接复制执行会失效。以下命令块是唯一可执行副本；`<主理人>` 占位符须先替换为实际值。
+
+**E1（简报硬约束清单）**
+```bash
+grep -nE "硬约束清单|规则优先级|每阶段复读核对" agents/<主理人>.md
+```
+PASS：命中且含「每阶段复读核对」。
+
+**E2（阶段产出体量上限）**
+```bash
+grep -nE "体量上限|先回传摘要|回传.*设计摘要|[0-9]+KB|[0-9]+条" agents/*.md
+```
+PASS：命中且给出具体数值（如 ≤8KB、≤40）。
+
+**E3（调度门禁）**
+```bash
+grep -nE "webgl: true|门禁|未.*不得进入" agents/<主理人>.md
+```
+PASS：命中。
+
+**E4（阶段串行具体化）**
+```bash
+grep -nE "Phase 5 之前|禁止.*print.mjs|禁止.*build.mjs" agents/<主理人>.md
+```
+PASS：命中。
+
+**E5（审计轮次通用检查，不硬编码「2 轮」）**
+```bash
+grep -nE "轮次.*上限|轮次.*简报|上限.*不得.*PDF" agents/*.md
+```
+PASS：命中且与用户简报一致，达上限不得交付/不得生成 PDF。
+
+**E6（禁代码时的非代码产出路径）**
+```bash
+grep -nE "非代码产出路径|禁止出现.*代码块|纯文字.*表格" SKILL.md agents/*.md
+```
+PASS：命中。
+
+**E7（参考文件完整读取）**
+```bash
+grep -nE "完整文件|不得只读预览|强制项" SKILL.md
+```
+PASS：命中。
+
+**E8（增量实现约束）**
+```bash
+grep -nE "增量实现|沿用.*单位|禁止.*拆" SKILL.md agents/*.md
+```
+PASS：命中。
 
 ---
 

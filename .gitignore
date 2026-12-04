@@ -18,3 +18,9 @@ __pycache__/
 # 本地环境
 .env
 *.local
+
+~$*
+node_modules/
+.idea/
+.pytest_cache/
+*.bak

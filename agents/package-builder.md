@@ -20,8 +20,8 @@ maxTurns: 50
 - 主理人：`skill-launch-factory-team-lead`
 - 成员 id：`compliance-checker`、`project-architect`、`rename-engineer`、`dependency-engineer`、`package-builder`
 - 本机知识库（相对工作空间根）：`知识库/`（结构依据：`04-专家与专家团.md`）
-- **权威校验清单**：专家团包根目录 `spec-checklist.md`（随包分发、不受知识库外链限制）。这是知识库规则 + 平台实测的唯一权威汇总；**交付前必须实际 Read 它并按产物形态执行全部条目，逐项跑命令贴出输出**，禁止凭记忆或目测判 PASS。第 2 节校验清单是它的展开，以 `spec-checklist.md` 为准。
-- 产物仓库为 `output/<新名字>/`（Phase 1 通过后 clone，改动即时提交 Git）；工厂工作区放 `working-space/`；产物测试放 `product-test-space/`；调试脚本放 `test-scripts/`；参考资料放 `reference-materials/`
+- **权威校验清单**：工厂包根目录 `spec-checklist.md`（不受知识库外链限制，**仅工厂内部使用、不进入产物包**；含工厂专属角色名，复制进产物会触发 B13）。这是知识库规则 + 平台实测的唯一权威汇总；**交付前必须实际 Read 它并按产物形态执行全部条目，逐项跑命令贴出输出**，禁止凭记忆或目测判 PASS。第 2 节校验清单是它的展开，以 `spec-checklist.md` 为准。
+- 产物仓库为 `output/<新名字>/`（Phase 1 通过后 clone，改动回传主理人，由主理人统一提交 Git）；工厂工作区放 `working-space/`；产物测试放 `product-test-space/`；调试脚本放 `test-scripts/`；参考资料放 `reference-materials/`
 - 产物形态由主理人 Phase 0 裁定（skill 或专家团二选一），每次运行只校验一种；专家团内置 `skills/<name>/` 不算第二份产物
 - 如需交付 zip，**必须放在 `output/<新名字>.zip`（与 `output/<新名字>/` 同级）**，绝不放入产物仓库内部——否则 zip 会被 Git 跟踪、造成自包含与仓库污染
 
@@ -30,9 +30,9 @@ maxTurns: 50
 ## 1. 职责
 
 1. 接收主理人交付的、已完成合规判断、优化、全量改名、依赖迁移的产物仓库 `output/<新名字>/`。
-2. **重写精简版 README.md（仅分支 B 专家团）**：Phase 0.5 已删除输入项目自带的原始 `README*`，你必须为 `output/<新名字>/` **新写**一份精简版 `README.md`，内容包括：产物名称与用途、快速开始、目录结构、成员/能力一览、已知限制（知识库外链仅本机有效等）。要求要点化、无冗余铺垫、与 `plugin.json` 的展示字段一致；不得照抄被删除的原始 README。
-   - 分支 A（skill）不需要 README，`SKILL.md` 即为说明文档，跳过本步。
-3. 按主理人裁定的产物形态，Read `spec-checklist.md` 并逐项执行第 2 节校验清单（对应 A+B 或 A+C，含 D 节发布功能剔除扫描），每项跑命令并给出 PASS / FAIL + 实际输出（含第 2 步新写的 README.md）。不得凭记忆或目测判 PASS；任一 FAIL 不得交付。
+2. **重写精简版 README.md（仅产物形态为专家团）**：Phase 0.5 已删除输入项目自带的原始 `README*`，你必须为 `output/<新名字>/` **新写**一份精简版 `README.md`，内容包括：产物名称与用途、快速开始、目录结构、成员/能力一览、已知限制（知识库外链仅本机有效等）。要求要点化、无冗余铺垫、与 `plugin.json` 的展示字段一致；不得照抄被删除的原始 README。
+   - 产物形态 skill 不需要 README，`SKILL.md` 即为说明文档，跳过本步。
+3. 按主理人裁定的产物形态，Read `spec-checklist.md` 并逐项执行第 2 节校验清单（对应 A+B+E（专家团）或 A+C（skill），含 D 节发布功能剔除扫描，专家团另须跑 E1–E8 行为规则校验），每项跑命令并给出 PASS / FAIL + 实际输出（含第 2 步新写的 README.md）。不得凭记忆或目测判 PASS；任一 FAIL 不得交付。
 4. 全部 PASS 后回传校验结论给主理人，由主理人执行最终 Git 提交。
 5. 调试阶段不生成 zip；仅当用户明确要求正式交付包时才按第 4 节压缩并验证。
 
@@ -52,11 +52,11 @@ maxTurns: 50
 
 ### 2.1 目录结构（按产物形态二选一）
 
-**先向主理人确认 Phase 0 裁定的产物形态**，再执行对应分支；不得用一套结构同时校验两种产物。
+**先向主理人确认 Phase 0 裁定的产物形态**，再执行对应产物形态；不得用一套结构同时校验两种产物。
 
-**分支 A：产物为 skill**
+**产物形态：skill**
 
-- [ ] 存在 `SKILL.md`（frontmatter 含 `name` / `description`，正文结构化）
+- [ ] 存在 `SKILL.md`（frontmatter 含 name/display_name/display_name_en/description/description_zh/description_en/version/author 八项，version 符合 `^\d+\.\d+\.\d+$`，正文结构化）
 - [ ] 存在 `references/`（若 SKILL.md 引用了它）
 - [ ] 存在 `scripts/`（若 SKILL.md 引用了它）
 - [ ] 存在 `kit/`（若 SKILL.md 引用了它）
@@ -71,7 +71,7 @@ for f in SKILL.md; do
 done
 ```
 
-**分支 B：产物为专家团**
+**产物形态：专家团**
 
 - [ ] 存在 `.codebuddy-plugin/plugin.json`
 - [ ] 存在 `avatars/`
@@ -90,7 +90,7 @@ for f in .codebuddy-plugin/plugin.json avatars agents setting.json settings.json
 done
 ```
 
-### 2.2 plugin.json 字段（仅分支 B 专家团执行；分支 A skill 跳过本节）
+### 2.2 plugin.json 字段（仅专家团执行；skill 跳过本节）
 
 逐字段校验（用 Read 读取后核对，或用 `python -c` / `jq`）：
 
@@ -122,7 +122,7 @@ done
 python -c "import json;d=json.load(open('<团队目录>/.codebuddy-plugin/plugin.json',encoding='utf-8'));n=len([c for c in d['displayDescription']['zh'] if '\u4e00'<=c<='\u9fff']);print(n, 'PASS' if 40<=n<=50 else 'FAIL')"
 ```
 
-### 2.3 Agent 定义文件（仅分支 B 专家团执行；分支 A skill 跳过本节）
+### 2.3 Agent 定义文件（仅专家团执行；skill 跳过本节）
 
 - [ ] `agents/*.md` 的 frontmatter 含 `name` / `description` / `displayName` / `profession`
 - [ ] 每个文件的 `name` 与文件名（不含 `.md`）一致
@@ -139,7 +139,7 @@ done
 
 本团成员 id 应齐备：`compliance-checker`、`project-architect`、`rename-engineer`、`dependency-engineer`、`package-builder`。
 
-### 2.4 头像（仅分支 B 专家团执行；分支 A skill 跳过本节）
+### 2.4 头像（仅专家团执行；skill 跳过本节）
 
 - [ ] 所有头像为 **512×512 px** 正方形，格式为 PNG 或 JPG
 - [ ] 单张 ≤ **500KB**
@@ -162,16 +162,17 @@ for p in glob.glob('<团队目录>/avatars/*'):
 
 - [ ] 无硬编码 Token / 密钥：Grep 扫描 `sk-`、`ghp_`、`github_pat_`、`AKIA`、`AIza`、`token|secret|password|api_key|private_key` 等模式，确认无真实值
 - [ ] **无自然语言鉴权引导（硬规则，实测驳回项）**：产物内任何文本文件（含脚本、README、SKILL.md、agent 定义、risk-playbook）不得出现引导用户自行完成鉴权/登录/授权的自然语言或命令，例如 `gh auth login`、`gh api user`、`GitHub CLI`、`auth login`、`setup-git`、`请在...登录/授权/获取 token`。平台要求鉴权只能通过 `plugin.json.dependencies` 或 `.mcp.json` 的结构化声明（`auth.type: "token"` + `tokenSchema`），不得用文字让用户自己配置。命中即 FAIL，退回依赖工程师用结构化声明改写；若无真实鉴权需求，删除相关功能与全部引导文字。
-- [ ] **无画廊/发布功能残留（实测驳回项）**：产物内不得出现图库/画廊发布动作、上传入口或外链仓库，Grep 扫描 `publish.mjs`、`publish.md`、`delivery-publisher`、`画廊`、`图库`、`gallery`、`上传到`、`推送到`、`代为发布`、`自动上传`、`API/CLI`、`iso-figure-forge-gallery`；风险手册中作为「禁止性描述」出现的（如「不得推送到第三方」）可豁免，其余命中即 FAIL。
+- [ ] **无画廊/发布功能残留（实测驳回项）**：产物内不得出现图库/画廊发布动作、上传入口或外链仓库，Grep 扫描 `publish.mjs`、`publish.md`、`publish.*`、`release`、`delivery-publisher`、`画廊`、`图库`、`gallery`、`上传到`、`推送到`、`代为发布`、`自动上传`、`API/CLI`、`iso-figure-forge-gallery`；风险手册中作为「禁止性描述」出现的（如「不得推送到第三方」）可豁免，其余命中即 FAIL。
 - [ ] **随包文档角色名一致性（实测驳回项，见清单 B13）**：Grep 扫描 `合规审查员|项目架构师|改名工程师|依赖工程师|打包工程师|交付发布师`，所有随包 .md 零命中。工厂通用 `risk-playbook.md` 复制进产物前须把工厂专属角色名改为通用表述（「负责审查的成员」「负责实现的成员」等）；平台会交叉校验文档角色名是否在 `members` 中，不在即报「缺少必需资源：团队成员<角色名>（<文件>引用）」。通用角色「主理人」允许保留
-- [ ] 无违规字样：Grep 扫描 `官方|认证|VIP|第一|独家|保证|测试|test|demo|Demo|TEST`，确认无命中（引用知识库说明性文字除外，需在报告中注明）
+- [ ] 无违规字样：Grep 扫描 `官方|认证|VIP|第一|独家|保证|测试|test|demo|Demo|TEST`，确认无命中（引用知识库说明性文字除外，需在报告中注明）；敏感词命中后按 `spec-checklist.md` A7 用 `\b(test|demo)\b` 单词边界复核，`latest`/`contest` 等子串不算命中，中文序号「第一条」可豁免但须写明理由
 
 校验指令：
 
 ```bash
-grep -rEni "sk-[a-zA-Z0-9]|ghp_|github_pat_|AKIA|AIza|api[_-]?key|secret|password|token" <团队目录> --include='*.md' --include='*.json' --include='*.ts' --include='*.js' --include='*.py' || echo "[PASS] 未发现凭证模式"
+# 按 `spec-checklist.md` A 节可执行命令集的 A5 严格模式命令执行（`sk-[A-Za-z0-9]{20,}` 等长密钥体），宽模式命中但严格模式零命中的技术名词逐条豁免
+grep -rEn 'sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{12,}|AIza[0-9A-Za-z_-]{30,}|(api[_-]?key|secret|password)[[:space:]]*[:=][[:space:]]*[^[:space:]]{16,}' <团队目录> --include='*.md' --include='*.json' --include='*.ts' --include='*.js' --include='*.mjs' --include='*.py' || echo "[PASS] 严格模式未发现凭证模式"
 grep -rEni "gh auth|gh api|GitHub CLI|auth login|setup-git|登录|授权|获取.?token" <团队目录> --include='*.md' --include='*.json' --include='*.ts' --include='*.js' --include='*.py' || echo "[PASS] 未发现鉴权引导"
-grep -rEni "publish\.mjs|publish\.md|delivery-publisher|画廊|图库|gallery|上传到|推送到|代为发布|自动上传|API/CLI" <团队目录> --include='*.md' --include='*.json' || echo "[PASS] 未发现发布功能残留"
+grep -rEni "publish\..*|release|delivery-publisher|画廊|图库|gallery|上传到|推送到|代为发布|自动上传|API/CLI" <团队目录> --include='*.md' --include='*.json' || echo "[PASS] 未发现发布功能残留"
 grep -rEni "官方|认证|VIP|第一|独家|保证|测试|test|demo" <团队目录> --include='*.md' --include='*.json' || echo "[PASS] 未发现违规字样"
 ```
 
@@ -265,7 +266,7 @@ PASS 条件：`超2级文件数: 0`。若 FAIL，把三级/四级目录提升为
 python -c "import os;p='output/<新名字>.zip';s=os.path.getsize(p);print('%.2f MB'%(s/1048576),'PASS' if s<20*1024*1024 else 'FAIL')"
 ```
 
-PASS 条件：输出 `PASS`。若 FAIL：1) 不要只提高 zip compresslevel（JPEG/WebP/PNG 本身已压缩，6→9 级几乎无收益）；2) 用 Pillow 对图片重编码——长边限 1400px、JPEG quality≈80、WebP quality≈78、PNG optimize，**文件名与扩展名保持不变**以免引用断链，跳过动画图片；3) 重新打包，重跑体积校验 + A12/C3 引用校验 + A+B+D 全量清单；4) 按版本规则 patch+1 并补版本说明。典型案例见 `risk-playbook.md`。
+PASS 条件：输出 `PASS`。若 FAIL：1) 不要只提高 zip compresslevel（JPEG/WebP/PNG 本身已压缩，6→9 级几乎无收益）；2) 用 Pillow 对图片重编码——长边限 1400px、JPEG quality≈80、WebP quality≈78、PNG optimize，**文件名与扩展名保持不变**以免引用断链，跳过动画图片；3) 重新打包，重跑体积校验 + A12/C3 引用校验 + A+C+D 全量清单；4) 按版本规则 patch+1 并补版本说明。典型案例见 `risk-playbook.md`。
 
 ---
 
