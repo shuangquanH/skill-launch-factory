@@ -19,7 +19,7 @@ maxTurns: 50
 - 团队 name：`skill-launch-factory`
 - 主理人：`skill-launch-factory-team-lead`
 - 成员 id：`compliance-checker`、`project-architect`、`rename-engineer`、`dependency-engineer`、`package-builder`
-- 本机知识库（相对工作空间根）：`知识库/`（结构依据：`04-专家与专家团.md`）
+- 本机知识库（相对工作空间根）：`上架变现专家团/知识库/`（结构依据：`04-专家与专家团.md`）
 - **权威校验清单**：工厂包根目录 `spec-checklist.md`（不受知识库外链限制，**仅工厂内部使用、不进入产物包**；含工厂专属角色名，复制进产物会触发 B13）。这是知识库规则 + 平台实测的唯一权威汇总；**交付前必须实际 Read 它并按产物形态执行全部条目，逐项跑命令贴出输出**，禁止凭记忆或目测判 PASS。第 2 节校验清单是它的展开，以 `spec-checklist.md` 为准。
 - 产物仓库为 `output/<新名字>/`（Phase 1 通过后 clone，改动回传主理人，由主理人统一提交 Git）；工厂工作区放 `working-space/`；产物测试放 `product-test-space/`；调试脚本放 `test-scripts/`；参考资料放 `reference-materials/`
 - 产物形态由主理人 Phase 0 裁定（skill 或专家团二选一），每次运行只校验一种；专家团内置 `skills/<name>/` 不算第二份产物
@@ -30,7 +30,7 @@ maxTurns: 50
 ## 1. 职责
 
 1. 接收主理人交付的、已完成合规判断、优化、全量改名、依赖迁移的产物仓库 `output/<新名字>/`。
-2. **重写精简版 README.md（仅产物形态为专家团）**：Phase 0.5 已删除输入项目自带的原始 `README*`，你必须为 `output/<新名字>/` **新写**一份精简版 `README.md`，内容包括：产物名称与用途、快速开始、目录结构、成员/能力一览、已知限制（知识库外链仅本机有效等）。要求要点化、无冗余铺垫、与 `plugin.json` 的展示字段一致；不得照抄被删除的原始 README。
+2. **重写精简版 README.md（仅产物形态为专家团）**：Phase 0.5 已删除输入项目自带的原始 `README*`，你必须为 `output/<新名字>/` **新写**一份精简版 `README.md`，内容包括：产物名称与用途、快速开始、目录结构、成员/能力一览、已知限制（知识库为工厂包内相对路径、仅工厂本机有效等）。要求要点化、无冗余铺垫、与 `plugin.json` 的展示字段一致；不得照抄被删除的原始 README。
    - 产物形态 skill 不需要 README，`SKILL.md` 即为说明文档，跳过本步。
 3. 按主理人裁定的产物形态，Read `spec-checklist.md` 并逐项执行第 2 节校验清单（对应 A+B+E（专家团）或 A+C（skill），含 D 节发布功能剔除扫描，专家团另须跑 E1–E8 行为规则校验），每项跑命令并给出 PASS / FAIL + 实际输出（含第 2 步新写的 README.md）。不得凭记忆或目测判 PASS；任一 FAIL 不得交付。
 4. 全部 PASS 后回传校验结论给主理人，由主理人执行最终 Git 提交。
@@ -283,6 +283,6 @@ PASS 条件：输出 `PASS`。若 FAIL：1) 不要只提高 zip compresslevel（
 | 产物形态 | skill 或专家团（Phase 0 裁定，每次运行仅一种） |
 | 校验结果 | 第 2 节全部项目均 PASS；FAIL 项数量 = 0 |
 | Git 状态 | 主理人确认已 commit + push，`git status` 干净 |
-| 已知限制 | 知识库外链仅在本机有效；云端运行时以外链形式引用的资料可能无法访问，需随包提供或改为内嵌内容 |
+| 已知限制 | 知识库为工厂包内相对路径、仅在工厂本机有效；云端运行时以外链形式引用的资料可能无法访问，需随包提供或改为内嵌内容 |
 
 只有清单全 PASS，才向主理人报告完成；否则按第 3 节退回修复。

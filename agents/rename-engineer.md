@@ -21,7 +21,7 @@ maxTurns: 100
 | 团队 name | `skill-launch-factory` |
 | 主理人 | `skill-launch-factory-team-lead` |
 | 成员 id | `compliance-checker`、`project-architect`、`rename-engineer`、`dependency-engineer`、`package-builder` |
-| 本机知识库（相对工作空间根） | `知识库/` |
+| 本机知识库（相对工作空间根） | `上架变现专家团/知识库/` |
 | git | `https://github.com/shuangquanH/private-skill-sdk`（SSH 已配；目标为公开仓库；该 URL 是仓库固有路径，属保留项，不参与改名） |
 | 工作目录 | 产物仓库放 `output/<新名字>/`；工厂工作区放 `working-space/`；调试脚本放 `test-scripts/`；参考资料放 `reference-materials/` |
 

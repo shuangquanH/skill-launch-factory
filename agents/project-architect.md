@@ -21,7 +21,7 @@ maxTurns: 100
 | 团队 name | `skill-launch-factory` |
 | 主理人 | `skill-launch-factory-team-lead` |
 | 成员 id | `compliance-checker`、`project-architect`、`rename-engineer`、`dependency-engineer`、`package-builder` |
-| 本机知识库（相对工作空间根） | `知识库/` |
+| 本机知识库（相对工作空间根） | `上架变现专家团/知识库/` |
 | git | `https://github.com/shuangquanH/private-skill-sdk`（SSH 已配；目标为公开仓库，仓库可见性变更不由本角色执行） |
 | 工作目录 | 工厂工作区放 `working-space/`；产物仓库放 `output/<新名字>/`（Phase 1 合规通过后 clone）；调试脚本放 `test-scripts/`；参考资料放 `reference-materials/` |
 
@@ -158,7 +158,7 @@ skill-launch-factory/
 
 ## 4. 必须遵循的专家团规范（引用本机知识库）
 
-**规范来源**：`知识库/04-专家与专家团.md`。遇文档内【示例】与【字段表规则】冲突时，一律以字段表规则为准；【未写明】项按本节给定的最小可用方案处理并在 README 标注。
+**规范来源**：`上架变现专家团/知识库/04-专家与专家团.md`。遇文档内【示例】与【字段表规则】冲突时，一律以字段表规则为准；【未写明】项按本节给定的最小可用方案处理并在 README 标注。
 
 **权威校验清单（必须实际读取）**：动手写文件前 Read 工厂包根目录的 `spec-checklist.md`（不受知识库外链限制，**仅工厂内部使用、不进入产物包**）。它是知识库规则 + 平台实测的唯一权威汇总，**以它为准，不要只凭本节或知识库片段**。写完文件后按产物形态执行 A+B+E（专家团）或 A+C（skill）逐项跑校验命令，把输出贴回主理人；任一项 FAIL 不得提交，修复后重跑。特别注意：
 - `displayDescription.zh` 按**汉字数**（正则 `[\u4e00-\u9fff]`）判断 40–50，不是字符串长度（见清单 B6）——此处曾因按字符串长度判断而错。

@@ -1,0 +1,1666 @@
+# 第三方应用
+来源: https://open.workbuddy.cn/docs/third-party-app
+
+第三方应用
+硬件接入与积分兑换
+接入介绍
+平台概述
+WorkBuddy 开放平台基于 OAuth 2.1 规范 来进行用户身份验证和获取用户授权，同时面向开发者及生态合作伙伴提供了一套基于 HTTPS 协议的 Open API，第三方应用可以在取得用户授权的条件下通过 Open API 进行用户数据操作。
+为了保护用户数据的安全和隐私，第三方应用访问用户数据前需要显式地向用户征求授权。用户授权后，平台将遵循 OAuth 规范派发第三方票据，第三方应用可以获取第三方票据并与平台进行所需要的操作。
+核心能力
+ | | 能力域 | | 说明
+ | | 本地助理对话 | | 通过 API 与 PC 端本地助理进行消息交互
+ | | 云端任务管理 | | 创建并管理云端 AI 任务，支持移动端/应用会话
+ | | 产物管理 | | 会话产物的拉取、增量更新与媒体文件下载
+ | | 兑换码核销 | | 通过卡券或兑换码为用户兑换WorkBuddy积分（credits）
+应用类型
+开放平台当前支持两类第三方应用，面向不同接入场景：
+ | | 应用类型 | | 说明 | | 可申请权限
+ | | 硬件接入 | | 面向硬件设备厂商与合作伙伴开放 API 能力。硬件设备（如智能眼镜、车机等）通过开放平台接入 WorkBuddy，取得用户授权后可调用本地助理对话、云端任务、会话产物等 Open API | | 全部权限（按业务需要申请）
+ | | 积分兑换 | | 面向开发者和合作伙伴开放积分权益 API 能力。应用取得用户授权后，可通过卡券或兑换码为用户兑换 WorkBuddy 积分（credits），适用于积分发放等场景 | | 部分权限（如积分与权益类）
+术语定义
+ | | 角色 | | 说明 | | 信任边界
+ | | Resource Owner | | 资源拥有者，通常是 WorkBuddy 用户 | | 决定第三方应用或连接器可访问的资源范围
+ | | Third Application | | 常规第三方应用，开发者基于 WorkBuddy 开放平台开发 | | 用户授权后可调用 Open API
+ | | WorkBuddy | | 代表用户执行任务、发起工具调用的智能体运行环境 | | 调用前应换取短生命周期凭据
+ | | Open Platform | | 开放平台，负责应用注册、授权确认、令牌签发、Scope 管理和审计 | | 平台级可信边界，所有开放调用的权限源头
+接入指南
+接入流程概览
+步骤一：创建应用并完成配置
+在 WorkBuddy 开放平台一次性填写应用基本信息、权限管理信息和回调地址配置，完成全部应用配置后提交审核。
+步骤二：从用户授权到调用接口
+应用引导用户完成 OAuth 2.1 授权，服务端换取访问凭证后即可调用 Open API。整体过程可以分为三个连续阶段：
+首先由三方应用发起用户授权
+用户完成授权后，由应用服务端换取访问凭证
+应用使用访问凭证调用所需的 Open API
+授权请求的具体说明请参考「认证授权 API：请求用户授权」，访问凭证的获取与刷新请参考「认证授权 API：换取访问凭证」，具体业务接口的参数、权限和响应结构请参考「Open API 接口」。以下时序图展示从用户授权到接口调用的完整过程。
+应用注册与授权认证
+硬件接入
+硬件接入面向硬件设备厂商与合作伙伴开放。硬件设备（如智能眼镜、车机等）在开放平台创建硬件接入应用后，引导用户完成 OAuth 2.1 授权，即可通过 Open API 使用本地助理对话、云端任务管理、会话产物等能力，将 WorkBuddy 的智能体能力延伸至硬件终端。
+新建硬件接入应用时一次性完成应用基本信息、权限管理信息和回调地址配置，提交后进入审核流程。审核通过后，应用发布并启用相应能力。
+应用基本配置
+登录 WorkBuddy 开放平台
+点击「硬件接入」
+填写基本信息
+配置权限管理信息
+配置 OAuth 回调地址
+提交审核
+积分兑换
+积分兑换应用面向开发者和合作伙伴开放积分权益兑换能力。应用取得用户授权后，可通过 Open API 使用卡券或兑换码为用户兑换 WorkBuddy 积分（credits），适用于积分发放等场景。
+新建积分兑换应用时一次性完成应用基本信息、权限管理信息和回调地址配置，提交后进入审核流程。审核通过后，应用发布并启用相应能力。
+应用基本配置
+登录 WorkBuddy 开放平台
+点击「其他 > 积分兑换」
+填写基本信息
+配置权限管理信息（仅开放积分与权益类 Scope）
+配置 OAuth 回调地址
+提交审核
+应用说明
+ | | 状态 | | 说明
+ | | 审核中 | | 应用配置已提交，等待平台审核
+ | | 已启用 | | 应用审核通过并发布，可以调用已授权的 Open API
+ | | 已驳回 | | 应用审核未通过，需要根据审核反馈修改配置后重新提交
+应用凭据说明：应用创建后进入审核状态，平台生成 client_id 和 client_secret。client_secret 仅在应用创建成功后明文展示一次，请妥善保管 client_secret，不要在前端或客户端代码中暴露。如有遗失，请联系平台处理。
+授权认证
+应用审核通过并启用后，需引导用户完成 OAuth 2.1 授权以获取 access_token。授权流程涉及两类接口，完整 API 文档见「Open API 接口」：
+「认证授权 API」— GET /authorize（请求用户授权）、POST /token（换取/刷新 Token）
+Token 类型一览
+ | | Token 类型 | | 用途 | | 有效期 | | 备注
+ | | access_token | | 调用 Open API 的凭证 | | 24 小时 | | 通过「换取访问凭证」获取；过期后需重新获取。
+ | | refresh_token | | 刷新 access_token | | 60 天 | | 通过「换取访问凭证」获取；需安全存储在服务端，不得暴露在前端或客户端代码中。
+权限配置
+Scope 权限列表
+ | | 分类 | | Scope | | 权限名称 | | 描述
+ | | 用户资料 | | user.profile.readable | | 读取个人资料 | | 读取用户的昵称和头像
+ | | 用户资料 | | user.contact.readable | | 验证联系方式 | | 校验调用方提供的手机号是否与用户的手机号一致
+ | | 积分与权益 | | user.credit.exchange | | 卡券兑换积分 | | 使用卡券或兑换码为用户兑换WorkBuddy积分
+ | | 云端任务 | | user.task.invokable | | 创建并执行云端任务 | | 允许应用按照用户的指令创建并执行云端任务
+ | | 云端任务 | | user.task.readable | | 读取任务列表与详情 | | 允许应用读取用户的云端任务列表及任务详情
+ | | 本地助理 | | user.localassistant.invokable | | 向本地助理发送消息 | | 向本地助理（用户 PC 端）发送消息，驱动用户本机 Agent 执行任务
+ | | 本地助理 | | user.localassistant.readable | | 读取本地助理在线状态与消息历史 | | 读取本地助理（用户 PC 端）的在线状态与会话消息历史
+权限申请指南
+申请步骤
+在应用管理页面选择需要申请的 Scope
+说明使用场景和必要性
+提交审核
+Scope 可申请范围因应用类型而异：硬件接入应用可按业务需要申请全部 Scope；积分兑换应用仅开放部分权限（如积分与权益类 user.credit.exchange），不提供其他能力域的权限选项。
+最小权限原则：仅申请应用功能所需的 Scope；用户授权时仅请求当前操作所需的 Scope；避免申请超出业务需求的权限。
+分享能力接入
+功能介绍
+WorkBuddy 分享是指第三方应用通过接入该能力，让用户可以从自己的应用把文本、图片、音频、文件、资源链接等内容一键分享到 WorkBuddy。
+WorkBuddy 分享功能已向通过企业认证的开发者开放。开发者在 WorkBuddy 开放平台注册分享应用（按「基础配置 → 应用平台信息」两步填写），提交审核后即生成应用 ID，审核通过后生成密钥，即可获得分享接入权限。
+WorkBuddy 分享支持 PC 端（Windows / macOS）与移动端（Android / iOS / 鸿蒙）接入。
+接入前准备
+接入分享能力前，需在 WorkBuddy 开放平台 注册分享应用、通过审核并生成密钥。请确认用户使用的 WorkBuddy 客户端为 5.8.0 及以上版本，更低版本无法唤起分享。
+进入开放平台「第三方接入 → 分享功能接入」，点击「注册应用」，按 基础配置 → 应用平台信息 两步填写，支持随时「存草稿」。提交审核后立即生成应用 ID 并进入审核（7 个工作日内）；审核通过后到应用详情生成密钥，即可按《开发手册》接入。
+第一步：基础配置
+ | | 字段 | | 必填 | | 填写说明
+ | | 应用名称 | | 是 | | 全平台唯一，重名时无法提交。如实填写产品名称，与应用官网介绍一致；不可使用「Demo」「test」「测试」等字样，禁止夸大、误导或侵权
+ | | 应用 logo | | 是 | | 不小于 96×96px，不大于 100KB，支持 JPG/PNG。使用产品真实图标，不得使用未授权的第三方素材
+ | | 应用简介 | | 是 | | 说明应用提供的服务与功能，将用于审核核验应用真实性，须与应用实际功能一致
+ | | 应用官网 | | 是 | | 须可正常访问（登录页不算），页面需包含应用介绍、服务功能详情、用户协议、版权信息与网站备案信息；网站备案主体与开放平台认证主体一致时优先通过，不一致时请在申请说明中说明关系
+ | | 申请说明 | | 否 | | 需要向审核人员说明的情况（如官网需登录查看的账号、主体关系说明）可在此描述
+第二步：应用平台信息
+先勾选应用的接入端，至少一个；勾中的端各展开一张信息卡。
+Windows 应用
+ | | 字段 | | 必填 | | 填写说明与获取方式
+ | | Windows 应用标识 | | 是 | | 填产品主程序的可执行文件名称（如 wemeet.exe）或产品名称。Windows 没有包名概念，请勿填写反域名格式
+ | | 代码签名主体 | | 是 | | 即签名证书的 Subject。获取：右键 .exe → 属性 → 数字签名 → 选中签名 → 详细信息 → 查看证书 → 「主题」
+ | | 代码签名证书指纹 | | 是 | | 即证书 Thumbprint，40 位十六进制。获取：同上路径查看「指纹」。证书属性中的指纹每两位之间有空格，填写时去掉空格
+ | | 应用已上架 | | 是 | | 是 / 否。选「是」需提供该应用的下载链接（Microsoft 商店或官网）
+ | | 开发方式 | | 固定 | | deeplink 接入
+一次取出主体与指纹（PowerShell，把路径换成你的 exe 路径）：
+$sig = Get-AuthenticodeSignature "C:\Path\To\App.exe"
+$sig.SignerCertificate.Subject # 例：CN="XXX Technology Co., Ltd.", O="XXX Technology Co., Ltd.", C=CN
+$sig.SignerCertificate.Thumbprint # 例：A1B2C3D4E5F6…（40 位十六进制）
+应用须使用代码签名证书签名后发布（OV / EV 证书需企业实名申请），自签名或未签名的应用无法通过审核。
+macOS 应用
+ | | 字段 | | 必填 | | 填写说明与获取方式
+ | | Bundle ID | | 是 | | 你 macOS 应用的唯一标识。获取：Xcode 工程 General → Identity → Bundle Identifier
+ | | Team ID | | 是 | | Apple 分配给开发者团队的 10 位标识。获取：登录 developer.apple.com → Account → Membership details 页查看
+ | | 应用已上架 | | 是 | | 是 / 否。选「是」需提供下载链接（Mac App Store 或官网）
+ | | 开发方式 | | 固定 | | deeplink 接入
+一次取出 Bundle ID 与 Team ID（终端，把路径换成你的 .app 路径）：
+defaults read /Applications/你的应用.app/Contents/Info.plist CFBundleIdentifier # 例：com.example.app
+codesign -dv --verbose=4 /Applications/你的应用.app 2>&1 | grep TeamIdentifier # 例：TeamIdentifier=AB12CD34EF
+Team ID 取自 Apple Developer Program 会员资格页，同一团队下所有应用共用；查看不到时确认该账号已加入开发者计划。
+字段用途：桌面端唤起时不校验发起方的应用签名，Windows 代码签名主体与指纹、macOS Team ID 用于登记、唯一性校验与审核核验；填错不会导致唤起失败，但会在审核阶段被驳回。
+iOS 应用
+ | | 字段 | | 必填 | | 填写说明
+ | | Bundle ID | | 是 | | iPhone 应用唯一标识
+ | | 测试版本 Bundle ID | | 否 | | iPhone 应用测试版本的 Bundle ID
+ | | Universal Links | | 是 | | 能唤起当前应用的 Universal Links 路径，https 开头、以 / 结尾，建议带 path；调用 SDK 时校验是否匹配
+ | | 应用已上架 | | 是 | | 是 / 否；选「是」填 App Store 链接，格式如 https://apps.apple.com/cn/app/xxx?id120834128
+ | | 开发方式 | | 固定 | | SDK 接入
+Android 应用
+ | | 字段 | | 必填 | | 填写说明
+ | | 应用签名 | | 是 | | 用于对当前应用进行二次身份校验；可用签名生成工具从安装该应用的手机中获取，由签名该应用的 keystore 文件决定。生成方式见 https://www.workbuddy.cn/space/d/49f1C4ZNnv0mDwQZ5y4sEI
+ | | 应用包名 | | 是 | | 应用在一台设备上的唯一标识，在 manifest 中声明，需与正式发布应用的包名一致
+ | | 应用已上架 | | 是 | | 是 / 否；选「是」填 Google Play 或各安卓应用市场链接，不允许直接使用 APK 下载地址，长度不超过 256 字节
+ | | 版权证明图 | | 是 | | 计算机软件著作权证书，最多 3 张，jpg / png / jpeg，单张不超过 5MB
+ | | 应用市场截图 | | 是 | | 需包含应用名称、包名、签名等信息，最多 3 张，同上格式与大小
+ | | 开发方式 | | 固定 | | SDK 接入
+鸿蒙应用
+ | | 字段 | | 必填 | | 填写说明
+ | | Bundle ID | | 是 | | 鸿蒙应用包名，详情见 华为文档
+ | | identifier | | 是 | | 鸿蒙应用的 appIdentifier，作为应用的唯一标识，详情见 华为文档
+ | | 应用已上架 | | 是 | | 是 / 否
+ | | 应用名称 | | 是 | | 鸿蒙应用商店中的应用名称，需确保通过此名称可搜索并下载，长度不超过 256 字节
+ | | 版权证明图 | | 是 | | 计算机软件著作权证书，最多 3 张，jpg / png / jpeg，单张不超过 5MB
+ | | 应用市场截图 | | 是 | | 需包含应用名称、包名、签名等信息，最多 3 张，同上格式与大小
+ | | 开发方式 | | 固定 | | SDK 接入
+移动端字段用途：Bundle ID / 应用包名、appIdentifier 与应用签名，在 SDK 发起分享时由 WorkBuddy 与登记信息比对，不一致时分享被拒绝；Universal Links 用于校验唤起链路是否来自登记的应用。
+提交与审核
+两步填写完整后点击「提交审核」。
+ | | 项 | | 说明
+ | | 提交 | | 必填项缺失时提交按钮不可用
+ | | 应用 ID | | 提交后立即生成，应用状态为「审核中」；此时可查看应用 ID，但还不能生成密钥
+ | | 审核 | | 7 个工作日内完成；审核期间可「撤回申请」回到编辑态
+ | | 结果通知 | | 审核结果经开放平台通知中心、WorkBuddy 端内消息中心、开发者邮箱三渠道通知；驳回含原因，可修改后重新提交，应用 ID 不变
+ | | 通过后 | | 应用状态变为「已开通」，到应用详情「安全配置」生成密钥后按《开发手册》集成分享能力。基础信息提交后固化，如需变更由平台处理；后续可随时「新增端」
+生成密钥
+密钥在应用审核通过后生成，创建应用阶段不提交密钥。
+ | | 项 | | 说明
+ | | 生成入口 | | 应用详情点击「随机生成密钥对」；仅主体超管可操作
+ | | 生成方式 | | 在浏览器本地生成非对称密钥对（RSA-2048，私钥为 PKCS#8 PEM 格式，签名算法 RSAwithSHA256、PSS 填充），私钥不经过平台服务端
+ | | 密钥标识 | | 生成后展示该密钥对的标识 kid，调用分享能力时需随签名参数传入；WorkBuddy 按 kid 取对应公钥验签
+ | | 生效 | | 生成即生效，无需保存；该公钥立即参与验签
+ | | 私钥保管 | | 生成后弹窗展示公钥与私钥，私钥支持一键复制，并提示「私钥仅本次展示，关闭后不再显示，请立即复制保存」。关闭弹窗后不再展示私钥，平台不保存你的私钥，丢失需重新生成一对。私钥请保存在你的服务端，不要放入网页、桌面应用或移动应用安装包
+ | | 数量 | | 同时有效的密钥最多 10 对；达到上限时先删除不再使用的密钥再生成
+ | | 多对并存 | | 多对可同时有效，每对有独立的 kid；WorkBuddy 按调用时传入的 kid 取对应公钥验签，可平滑轮换：先生成新的、把签名切到新 kid 后再删除旧的
+ | | 删除 | | 可删除不再使用的密钥，删除即时生效，该公钥不再参与验签；删除后该 kid 失效，仍用旧 kid 签名的调用将验签失败
+ | | 公钥 | | 密钥列表逐对展示 kid、公钥指纹、生成时间与最近使用时间，公钥可随时复制；私钥仅在生成弹窗中出现一次
+标识冲突与申诉
+ | | 校验项 | | 规则
+ | | 应用名称 | | 全平台唯一，重名时输入框下方提示「该应用名称已被占用，请更换」
+ | | 各端应用标识与签名信息 | | 同一端下全平台唯一、只能归属一个主体；冲突时拦截并提示可申诉
+申诉：标识或名称确为你所有（如换绑、多账号误占），请发送邮件至 openworkbuddy@tencent.com 提交申诉，邮件中说明被占用的应用名称或标识、你的开发者主体名称，并附上能证明归属的材料（软件著作权证书、应用市场后台截图等）。平台核实认证主体后处理归属。
+使用 WorkBuddy 品牌标识
+接入分享能力后，你需要在自己应用内唤起分享的入口展示 WorkBuddy 标识（分享面板的分享目标项、设置页的接入标识位），让用户看清内容将发往哪里。标识须遵守 WorkBuddy 品牌设计指南：WorkBuddy 品牌中心（进入后切换至 WorkBuddy 品牌查看，徽标素材在页面「徽标」处下载）。
+ | | 类别 | | 规则
+ | | 使用范围 | | 仅在与 WorkBuddy 分享能力直接相关的入口使用，不得用于你的应用图标、开屏、广告投放与对外宣传物料
+ | | 素材 | | 使用品牌中心下载的官方徽标包，或 SDK 提供的标准素材；按原样使用，可等比缩放，不得拉伸、压扁、裁剪、旋转或添加阴影与特效
+ | | 净空与背景 | | 保留规定的净空区域；浅色底使用标准横版锁定或符号，深色底字标转白但符号保持品牌主色，不得在杂乱背景上使用
+ | | 配色 | | 不得改动徽标与符号的既定配色，不使用未经批准的配色
+ | | 视觉层级 | | WorkBuddy 标识的视觉显著性不得高于你自己的品牌
+ | | 文案 | | 统一写作 WorkBuddy（驼峰式），不得写成 WORK BUDDY、Work Buddy 或 codebuddy；描述使用「分享到 WorkBuddy」「基于 WorkBuddy」，不使用「官方」「授权」「合作伙伴」等表述
+ | | 关系表述 | | 展示 WorkBuddy 标识仅表示你已接入分享能力，不代表获得 WorkBuddy 官方背书或推荐
+平台会在应用审核与线上巡查中核验标识使用情况；未按规范使用时，平台可要求整改并暂停分享能力。
+常见问题
+ | | 问题 | | 说明
+ | | 证书指纹填了提示格式错误 | | 证书属性中的指纹每两位之间有空格，去掉空格后再填，共 40 位十六进制字符
+ | | 取不到签名主体或指纹 | | 确认 exe 已使用代码签名证书签名：右键属性中无「数字签名」页签即为未签名，未签名应用无法接入
+ | | 找不到 Team ID | | 登录 developer.apple.com → Account → Membership details 查看；需该账号已加入 Apple Developer Program
+ | | 同一公司多个产品共用一张签名证书 | | 可以接入，各产品分别创建应用、填写各自的应用标识即可
+ | | 应用尚未上架任何市场 | | 可以接入，「应用已上架」选「否」；上架后可在应用详情中补充链接
+ | | 没有代码签名证书 | | Windows 端暂无法接入，请申请 OV / EV 代码签名证书后提交
+ | | 私钥丢失 | | 在应用详情「安全配置」重新生成一对密钥即可，生成即生效；确认不再使用的旧密钥可删除
+ | | Android 分享返回不可用或校验失败 | | 核对包名与应用签名是否与实际安装包一致；Debug 与 Release 签名不同需分别登记；应用商店重签名的，登记商店后台提供的信息
+ | | iOS 分享被拒，但 Bundle ID 确认无误 | | Debug 与 Release 使用不同 Bundle ID 时两个都要登记；开发证书与分发证书环境不一致也会被拒
+ | | 鸿蒙 appIdentifier 怎么获取 | | 用 SDK 的 HarmonyCallerIdentity.capture() 打印 appIdentifier（即表单中的 identifier），值为当前签名对应的应用唯一标识；调试签名与发布签名不同需分别登记
+完成以上准备后，按《开发手册》接入分享能力。
+PC端开发手册
+适用版本： WorkBuddy 5.8.0 及以上。
+能力概览
+第三方应用构造分享消息，使用应用私钥生成签名包，再通过 PC 端 HTTPS 中间页或移动端 SDK 交给 WorkBuddy。WorkBuddy 校验请求后将内容预填到任务输入区；用户可以检查、编辑并发送。唤起成功或内容预填成功，不等于用户已提交任务。
+当前分享场景值统一为 newTask。若 WorkBuddy 新建任务输入框中已有内容，分享内容将会覆盖当前任务输入区；否则创建新任务并填充到任务输入区。newTask 是协议场景名称，不表示每次分享都强制创建全新的任务。
+当前消息负载使用 TaskPayload，其内容块可以承载文本、图片、音频、文件资源和资源链接。各端对本地资源和内嵌数据的支持存在差异，详见下文。
+快速开始：分享一条文本消息
+以下示例使用 Node.js 内置模块，在服务端签名并生成 PC 端 HTTPS 中间页链接。你需要先在开放平台获得真实的 appId、kid 和对应私钥。将私钥保存为服务端的 private-key.pem，保留 PEM 头尾与换行；不要将此文件提交到代码仓库。
+将以下代码保存为 sign.cjs：
+const fs = require("node:fs");
+const crypto = require("node:crypto");
+const b64 = (value) => Buffer.from(value, "utf8").toString("base64");
+const appId = process.env.APP_ID;
+const kid = process.env.KEY_ID;
+if (!appId || !kid) throw new Error("缺少 APP_ID 或 KEY_ID");
+const messageObject = {
+ title: "分析仓库",
+ description: "请总结仓库结构",
+ payload: {
+ action: "start",
+ promptContentBlocks: [{ type: "text", text: "分析这个仓库" }],
+ },
+};
+const messageJson = JSON.stringify(messageObject);
+if (Buffer.byteLength(messageJson, "utf8") > 16384) {
+ throw new Error("原始消息 JSON 超过 16 KiB");
+}
+const packet = {
+ appId,
+ kid,
+ message: b64(messageJson),
+ nonce: crypto.randomBytes(16).toString("hex"),
+ scene: "newTask",
+ timestamp: String(Math.floor(Date.now() / 1000)),
+};
+const signingText = [
+ `appId=${b64(packet.appId)}`,
+ `kid=${b64(packet.kid)}`,
+ `message=${packet.message}`,
+ `nonce=${b64(packet.nonce)}`,
+ `scene=${b64(packet.scene)}`,
+ `timestamp=${b64(packet.timestamp)}`,
+].join("&");
+packet.sig = crypto
+ .sign("sha256", Buffer.from(signingText, "utf8"), {
+ key: fs.readFileSync("./private-key.pem", "utf8"),
+ padding: crypto.constants.RSA_PKCS1_PADDING,
+ })
+ .toString("base64");
+const query = new URLSearchParams(packet).toString();
+console.log(`https://workbuddy.cn/app/open-deeplink?${query}`);
+在保存私钥的服务端目录运行（将值替换为你的实际应用信息）：
+APP_ID='你的应用标识' KEY_ID='对应的密钥标识' node sign.cjs
+使用输出的 HTTPS 中间页链接，确认可以唤起 WorkBuddy，消息在输入区完成预填，然后由用户编辑并发送。请在用户发起分享时生成签名包；不要提前生成并长期复用链接。
+PC 端完整链接
+PC 端对外提供 HTTPS 中间页：https://workbuddy.cn/app/open-deeplink。第三方应用在系统浏览器打开带参数的链接，由用户确认后唤起 WorkBuddy；未安装客户端时可引导安装。
+链接使用 appId、kid、message、nonce、scene、timestamp、sig 七个查询参数。用 URLSearchParams 对传输参数进行 URL 编码，不要手动拼接 Base64 中的 +、/、=。
+下面展示一条字段和值均完整的格式示例。它由临时 RSA-2048 密钥生成并通过本地验签，但 app_demo、kid_demo 并未在平台登记，且示例时间戳会过期，不可用于真实分享。
+HTTPS 中间页：
+https://workbuddy.cn/app/open-deeplink?appId=app_demo&kid=kid_demo&message=eyJ0aXRsZSI6IkRlbW8iLCJkZXNjcmlwdGlvbiI6IkRlbW8iLCJwYXlsb2FkIjp7ImFjdGlvbiI6InN0YXJ0IiwicHJvbXB0Q29udGVudEJsb2NrcyI6W3sidHlwZSI6InRleHQiLCJ0ZXh0IjoiSGVsbG8gV29ya0J1ZGR5In1dfX0%3D&nonce=9f2c8b1a6d4e7035c8a912f0b7d6e453&scene=newTask×tamp=1791515336&sig=s%2Bbo02%2BkPMj%2BbJV9iuzAxsIo3oEoPVYLl%2FkgPqQe4J0MTEEqa2kxmSssB%2Bg%2BzhsD1UZrNTlMPLQfUbApszCx05ujCKJ%2Fmn5u3QdoiWsIwl7dejptqHLI9iLIndlVroeliQ7r1mKtZNjLElWH4GNCeQbA2taPZanBcrcTQ5LXPXRRouxmryDPq%2FgbFKH9%2FU5vAoZUFEnKI1NqMs1W2QkEvLhj6kDOz2NmffZK64mHrpMlip6v3hD3ImPECWen1xmJJhetTV4Iy8bsinsio3PG7ccNf9dqYtpevWPlQlQhl09GVvhfNrKjQREkJG5Y6SkA3pIoB8vbNdLSH09D1UgV2Q%3D%3D
+上述 message 经 URL 解码，再按标准 Base64 解码，其 UTF-8 JSON 为：
+{"title":"Demo","description":"Demo","payload":{"action":"start","promptContentBlocks":[{"type":"text","text":"Hello WorkBuddy"}]}}
+这里的 %3D、%2B、%2F 分别是 Base64 字符 =、+、/ 的 URL 编码结果。用于签名的是URL 编码前的字段值；用于链接的是签名完成后的传输值。
+参数类型与消息结构
+传输签名包
+下表描述 URL 查询参数或签名包中的传输值。message 在传输时为 string；解码后才是 WorkBuddyMessage 对象。移动端 SDK 的实际入参形式以其正式接口文档为准。
+ | | 参数 | | 传输类型 | | 格式与含义
+ | | appId | | string | | 开放平台分配的应用标识
+ | | kid | | string | | 与本次签名私钥配套的密钥标识
+ | | message | | string | | UTF-8 JSON 的标准 Base64；原始 JSON 最多 16,384 字节
+ | | nonce | | string | | 安全随机生成 16 字节后得到的 32 位小写十六进制字符串，仅含 0–9、a–f
+ | | scene | | string | | 当前固定为 newTask
+ | | timestamp | | string | | Unix 秒级时间戳的十进制字符串；不是毫秒数
+ | | sig | | string | | RS256 签名二进制的标准 Base64；本身不参与签名串
+前六项参与签名，加上 sig 共七项。无需传验签公钥。
+WorkBuddyMessage
+ | | 字段 | | 类型 | | 说明
+ | | title | | string | | 分享标题，不超过 50 字
+ | | description | | string | | 内容描述，不超过 200 字
+ | | payload | | TaskPayload 对象 | | 当前可用的任务负载
+先序列化整个消息对象，再计算原始 UTF-8 JSON 的字节数。16 KiB 限制针对原始 JSON，不是 URL 长度，也不是 Base64 编码后的字符串长度；如果嵌入多媒体 data，这些字符也计入 JSON 字节数。
+TaskPayload
+ | | 字段 | | 类型 | | 说明
+ | | action | | string | | 当前支持 start
+ | | promptContentBlocks | | ContentBlock[] | | 有顺序的内容块数组，可以混排支持的类型
+ | | connectorIds | | string[] | | 需要指定连接器时，放在消息负载中的连接器标识列表
+指定的连接器应已发布，且与分享应用所属主体一致；用户是否已授权仍影响资源读取。
+ContentBlock 类型
+ | | type值 | | 内容类型 | | 已知字段及类型 | | 说明
+ | | text | | 文本 | | text: string | | 原样预填到任务输入区
+ | | image | | 图片 | | uri: string（必填）、mimeType?: string、name?: string | | http(s) 下载或 file:// 复制到工作空间后作为附件预填；远程下载失败时降级为资源链接
+ | | audio | | 音频 | | uri: string（必填）、mimeType?: string、name?: string | | 同 image
+ | | resource | | 文件资源 | | resource: object（必填），子字段 resource.uri: string（必填）、resource.mimeType?: string、resource.text?: string | | 资源信息嵌在 resource 子对象内，不是平铺字段
+ | | resource_link | | 资源链接 | | uri: string（必填）、name: string（必填）、mimeType?: string | | 字段平铺在 block 顶层；以链接胶囊展示，前置图标取自验签返回的应用信息，_meta 会被丢弃
+表中 ? 仅表示该字段可选，不构成字段组合或必填规则的承诺。除表中列出的字段外，其它字段一律丢弃（包括 image／audio／resource 的内嵌 Base64 data／blob，以及 resource_link 的 _meta）。promptContentBlocks 最多 50 个，文本类内容合计不超过 8,000 字符。资源路径或链接是否能由 WorkBuddy 读取，取决于 PC 端的访问能力；第三方应用可访问的本地 file:// 路径，不一定能由 WorkBuddy 访问。
+签名生成：详细步骤
+签名算法为 RS256：RSA PKCS#1 v1.5 填充、SHA-256 摘要。使用与 kid 配套的 RSA-2048 私钥（PKCS#8 PEM）生成签名；建议由开发者服务端持有和使用私钥。
+构造消息对象。 填入 title、description 和 TaskPayload。例如第 3 节的文本消息。
+序列化 JSON。 对整个消息对象执行 JSON 序列化，取得确切的 UTF-8 字节序列；原始 JSON 不得超过 16,384 字节。不要在签名与传输之间重新序列化或修改消息，否则字节内容可能变化。
+生成 message。 将第 2 步的 UTF-8 字节做一次标准 Base64，保留 +、/ 及必要的 = 填充。后续签名时直接使用该值，不再对 message 二次 Base64。
+准备其余字段。 读取 appId 与 kid；使用密码学安全随机数生成器生成 16 字节，转为 32 位小写十六进制 nonce；生成本次请求的 Unix 秒级字符串 timestamp。
+分别编码普通字段值。 对 appId、kid、nonce、timestamp 各自的 UTF-8 字节分别做标准 Base64。此处只编码值，不编码 =、& 或参数名。
+拼接待签名串。 按键名的 ASCII 顺序 appId → kid → message → nonce → timestamp 拼接，参数名区分大小写，各项间只放一个 &，末尾不附加空格或换行：
+appId=Base64(appId)&kid=Base64(kid)&message=message&nonce=Base64(nonce)×tamp=Base64(timestamp)
+生成 sig。 对第 6 步签名串的 UTF-8 字节执行 RS256 签名，把签名二进制做标准 Base64。sig 不参与自身的签名串拼接。
+构造传输链接。 把六个原始传输字段值和 sig 作为七项查询参数交给 URLSearchParams 编码。URL 中传输的是原始 appId、kid 等值，不是签名串里使用的 Base64(appId)、Base64(kid)。
+检查时效与重试。 要求 -30 ≤ 平台当前时间 − timestamp ≤ 300，单位秒。同次分享重试保留原包；发起新分享或包过期后重新生成 nonce、timestamp、sig。同一 appId + nonce 最多允许应用内验签成功 3 次。
+调试签名失败时，先比较双方使用的待签名串原文：确认字段顺序、大小写、Base64 填充、message 是否重复编码，以及是否混入换行；再检查 kid 与私钥是否配套。不要将私钥或完整真实分享链接提交到问题工单。
+资源与连接器分享
+分享图片、音频、文件或链接前，确认目标端支持相应内容形式，并确保 WorkBuddy 能读取所引用的资源。远程资源链接应保持有效；本地文件 URI 只有在目标端具备访问能力时才能使用。对 PC 端，不要依赖将图片、音频或文件以 data 直接嵌入消息的方式。
+需要连接器时，在 TaskPayload.connectorIds 中填写应用主体已发布的连接器。若用户未授权、资源无法访问或内容未通过审查，分享可能无法完成预填；允许用户调整内容后重新发起分享。
+错误处理与上线检查
+ | | 现象 | | 优先检查 | | 建议处理
+ | | 无法唤起客户端 | | WorkBuddy 是否安装且为 5.8.0 及以上；HTTPS 中间页链接及其参数是否正确 | | 检查中间页能否正常打开，确认客户端已安装并更新
+ | | 应用不可用 | | 应用是否已审核、启用 | | 在开放平台检查应用状态
+ | | 接入端不可用或身份不符 | | PC 端登记信息、包名、Bundle ID 和签名信息 | | 补齐接入端登记，核对测试与正式构建
+ | | 验签失败 | | kid 与私钥是否配套；字段顺序；Base64 与 URL 编码；是否使用 timestamp | | 对照第 7 节逐步重建签名串
+ | | 请求过期或重复 | | 服务端时钟、秒／毫秒单位、nonce 是否为新分享重新生成 | | 同步时钟，并按重试规则重新签名
+ | | 资源或连接器不可用 | | 资源地址有效期、目标端访问能力、连接器主体及用户授权 | | 修复资源访问后重新分享
+ | | 内容未预填 | | 原始 JSON 字节数、内容块类型与资源可读性、内容审查结果 | | 先用纯文本最小消息排除资源问题
+上线前至少验证：纯文本通过 PC 端 HTTPS 中间页正常分享、未安装客户端、错误私钥、过期请求、重复请求、身份不符与不可访问资源。
+iOS 接入指南和开发手册
+接入指南
+本文介绍如何在 iOS 应用中集成 WorkBuddy Open SDK 并完成注册。具体分享方法见开发手册。
+1. 环境要求
+ | | 项目 | | 要求
+ | | 系统版本 | | iOS 15.0 及以上
+ | | 架构 | | 真机 arm64；模拟器 arm64 / x86_64
+ | | 开发工具 | | 发行包使用 Xcode 26.3 / Swift 6.2.4 构建并验证，更早的编译器尚未验证
+ | | 集成方式 | | Swift Package Manager 或 CocoaPods，同一个 target 只能选一种
+ | | WorkBuddy | | 设备上需安装支持 OpenSDK 分享协议（注册了 workbuddy-opensdk scheme）的 WorkBuddy 版本
+2. 在开放平台登记应用
+接入前，在 WorkBuddy 开放平台完成以下登记：
+1）创建应用，获得 appId，格式为 app_ 开头、总长度 5–64 位，只能包含 ASCII 字母、数字和下划线。
+2） 获得 kid，即密钥标识，长度 1–128 个可见 ASCII 字符。即使不使用签名，register 也要求传入 kid。如果要使用签名，后台签名时用的密钥必须和这个 kid 对应，详见 OpenSDK签名开发手册。
+3）登记 iOS 终端信息：正式 Bundle ID，即 Bundle.main.bundleIdentifier，Debug 和 Release 使用不同 Bundle ID 时都要登记。
+WorkBuddy 收到分享后，会把 SDK 自动带上的 Bundle ID 和登记值比对，不一致就拒绝。SDK 不采集也不需要 Team ID。
+如需确认实际值，可在调试构建中打印 try IOSCallerIdentity.capture().bundleId，结果就是 SDK 注册时采集的 Bundle ID。
+3. 获取 SDK
+请在《SDK版本说明与资源下载》获取 iOS 发行包 WorkBuddyOpenSDK-0.1.0.zip，远端 SPM / CocoaPods 地址尚未发布。解压后得到 WorkBuddyOpenSDK/ 目录，主要内容：
+ | | 文件 | | 说明
+ | | Binary/WorkBuddyOpen.xcframework | | 预编译静态库（.a）及 Swift 模块接口
+ | | Package.swift | | SPM 清单，导出 product WorkBuddyOpen
+ | | WorkBuddyOpenSDK.podspec | | CocoaPods 描述，Pod 名为 WorkBuddyOpenSDK
+ | | Sources/ | | 仅含隐私清单 PrivacyInfo.xcprivacy 的资源 target，由 SPM 或 Pods 资源 bundle 自动打包
+ | | release-info.json、VERSION | | 版本与校验值
+ | | DISTRIBUTION-NOTICE.txt | | 发行说明（当前尚无正式许可）
+不要直接往 App 里链接裸 xcframework，请通过 SPM 或 CocoaPods 接入，这样隐私清单和 Swift 模块搜索路径会自动配置好。
+4. 集成 SDK
+方式一：Swift Package Manager
+在 Xcode 中选择 File → Add Package Dependencies… → Add Local…，选中解压后的 WorkBuddyOpenSDK 目录，再把 product WorkBuddyOpen 添加到业务 target。
+如果使用 Package.swift 管理依赖：
+dependencies: [
+ .package(path: "../WorkBuddyOpenSDK")
+],
+targets: [
+ .target(name: "YourApp", dependencies: [
+ .product(name: "WorkBuddyOpen", package: "WorkBuddyOpenSDK")
+ ])
+]
+方式二：CocoaPods
+在 Podfile 对应的 target 中添加：
+pod 'WorkBuddyOpenSDK', :path => '../WorkBuddyOpenSDK'
+执行 pod install，之后打开生成的 .xcworkspace。
+两种方式的导入语句相同：
+import WorkBuddyOpen
+5. 工程配置
+5.1 配置查询白名单（必需）
+在 Info.plist 的 LSApplicationQueriesSchemes 中追加以下两项，已有的项保留：
+LSApplicationQueriesSchemes
+ workbuddy
+ workbuddy-opensdk
+ | | scheme | | 用途 | | 缺失时的表现
+ | | workbuddy | | checkAppInstallation() 安装检测 | | 返回 UNKNOWN
+ | | workbuddy-opensdk | | share 前的分享能力检查 | | 分享返回 FAILED / UNAVAILABLE
+iOS 15 起，系统对 LSApplicationQueriesSchemes 只认前 50 个条目。如果你的列表很长，请确认这两项在前 50 个之内。
+5.2 不需要的配置
+和其他移动分享 SDK 不同，以下配置都不需要：
+URL Types / URL Scheme：WorkBuddy 不会回跳到你的应用。
+Universal Links、Associated Domains：当前协议不使用。
+application(_:open:options:)、scene(_:openURLContexts:) 等回调：SDK 没有回调需要处理。
+相册、文件等权限：SDK 不主动申请任何权限，只读取你传入的数据或已有访问权限的文件。
+6. 注册
+在应用启动时（例如 application(_:didFinishLaunchingWithOptions:)）调用一次 register，必须显式传入 NativeShareTransport()：
+import UIKit
+import WorkBuddyOpen
+@main
+@MainActor
+final class AppDelegate: UIResponder, UIApplicationDelegate {
+ func application(_ application: UIApplication,
+ didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+ do {
+ try WorkBuddyOpen.register(
+ appId: "app_YOUR_REGISTERED_ID",
+ kid: "key_YOUR_REGISTERED_KEY",
+ transport: NativeShareTransport()
+ )
+ } catch ShareInitializationError.alreadyRegistered {
+ // 本进程已注册过，沿用首次配置
+ } catch {
+ // invalidAppId / invalidKid / unavailableBundleId / invalidIdentity：检查参数和工程配置
+ }
+ return true
+ }
+}
+注册规则：
+WorkBuddyOpen 所有方法都在 @MainActor 上，请在主线程调用。
+SDK 自动从 Bundle.main 读取 Bundle ID 并保存，不需要手动填写。bundle 参数可以传入其他 Bundle，但正常情况下使用默认值即可。
+每个进程只能成功注册一次，之后再调用 register（即使参数相同）都会抛出 ShareInitializationError.alreadyRegistered，首次配置保持不变。SDK 不提供注销或重置，需要更换 appId / kid 时必须重启进程。
+首次注册失败不会留下任何状态，修正参数后可以重试。
+未注册就调用 share，返回 FAILED / NOT_REGISTERED。
+不传 transport 时使用占位实现，分享一律返回 FAILED / NOT_IMPLEMENTED。
+注册异常 ShareInitializationError 的取值见 结果与错误码。
+7. 检测 WorkBuddy 是否安装
+不需要注册，可以随时同步调用：
+switch WorkBuddyOpen.checkAppInstallation() {
+case .detected: break // 检测到 WorkBuddy；能否分享仍由 share 判断
+case .notDetected: break // 未检测到；不能据此断定一定未安装
+case .unknown: break // Info.plist 未声明 workbuddy，或当前环境无法查询
+@unknown default: break
+}
+每次调用都实时查询，不缓存结果，也不会拉起 WorkBuddy。
+系统只能告诉 SDK 有应用能处理 workbuddy://，无法确认它一定是 WorkBuddy，也无法确认其版本支持分享。
+rawValue 分别为 DETECTED、NOT_DETECTED、UNKNOWN，与 Android / HarmonyOS 一致。
+8. 引导下载 WorkBuddy
+在用户主动点击“下载 WorkBuddy”时调用：
+let accepted = await WorkBuddyOpen.openAppStore()
+if !accepted {
+ // 系统拒绝打开，由你决定提示文案
+}
+固定打开 https://apps.apple.com/app/id6761374913，不需要注册，也不需要额外的查询白名单。
+返回 true 只表示系统接受打开链接，不代表页面加载成功、当前地区可下载，或用户已经下载安装。
+SDK 不会自动跳转商店，不会自动重试，也不会在安装后自动继续分享。
+9. 验证接入
+在真机上安装支持 OpenSDK 的 WorkBuddy 并登录。
+运行你的应用：checkAppInstallation() 应返回 .detected。
+调用一次文本分享，share 应返回 HANDED_OFF，并拉起 WorkBuddy。
+在 WorkBuddy 中确认文本已出现在输入框。如果没有出现，按 排查清单 检查登记信息和登录状态。
+10. 隐私与合规
+SDK 不采集设备标识，不上报数据，也不记录分享内容。
+隐私清单 PrivacyInfo.xcprivacy 只声明了文件时间戳 API（理由 C617.1），用于清理 SDK 自己创建的过期临时文件。
+SDK 采集的唯一身份信息是本应用自己的 Bundle ID，它会随分享请求交给 WorkBuddy，用于核对开放平台登记。
+个人信息处理规则和正式许可协议待发布。
+开发手册
+阅读本文前，请先完成接入指南中的集成、Info.plist 配置和注册。
+基本调用
+WorkBuddyOpen.share(_:) 是 @MainActor 上的 async throws 方法，返回 ShareResult：
+import WorkBuddyOpen
+@MainActor
+func shareText() async {
+ do {
+ let result = try await WorkBuddyOpen.share(TextShareRequest(text: "分享内容"))
+ handle(result)
+ } catch is CancellationError {
+ // 调用方取消了所在 Task
+ } catch {
+ // 非预期错误
+ }
+}
+所有请求类型的构造参数顺序都是：先传内容，再传可选的 signature、metadata；文件请求随后是 fileName、mimeType；最后是 suggestions。参数都有默认值，可以按需省略。
+分享文本
+let request = TextShareRequest(
+ text: "季度复盘要点：\n1. 收入增长 12%\n2. 新增客户 30 家",
+ metadata: ShareMetadata(title: "季度复盘"),
+ suggestions: ["总结主要观点", "整理待办事项"]
+)
+let result = try await WorkBuddyOpen.share(request)
+ | | 参数 | | 类型 | | 必填 | | 说明
+ | | text | | String | | 是 | | 不能为空或只有空白字符；最多 64 KiB（UTF-8）。空格、换行和 Unicode 原样保留
+分享链接
+let request = LinkShareRequest(
+ url: "https://www.example.com/article/123",
+ metadata: ShareMetadata(title: "文章标题", description: "文章摘要")
+)
+let result = try await WorkBuddyOpen.share(request)
+ | | 参数 | | 类型 | | 必填 | | 说明
+ | | url | | String | | 是 | | 带主机名的绝对 http / https URL，最多 16 KiB。SDK 不改写 URL。格式要求见移动端分享说明
+WorkBuddy 会把链接显示为卡片，卡片标题使用 metadata.title，未设置时显示 URL。
+分享图片
+let imageData: Data = try Data(contentsOf: imageFileURL) // 原始 PNG / JPEG 字节
+let request = ImageShareRequest(
+ image: .fromData(imageData),
+ metadata: ShareMetadata(thumbnail: thumbnailData.map { .fromData($0) })
+)
+let result = try await WorkBuddyOpen.share(request)
+ | | 参数 | | 类型 | | 必填 | | 说明
+ | | image | | ShareMediaSource | | 是 | | 仅支持 PNG / JPEG，最多 20 MiB；每边 ≤ 16,384 像素，总像素 ≤ 40,000,000
+请使用原始图片数据，不要先转成 UIImage 再用 pngData() / jpegData() 重新编码。重新编码会改变字节内容，使用签名时会导致摘要不匹配。
+SDK 根据文件头识别格式，不会转码或压缩。
+SDK 内部把图片命名为 image.png 或 image.jpg，MIME 类型为 image/png 或 image/jpeg。
+分享文件
+let request = FileShareRequest(
+ file: .fromFileURL(pdfURL),
+ fileName: "2026Q3-复盘.pdf",
+ mimeType: "application/pdf"
+)
+let result = try await WorkBuddyOpen.share(request)
+ | | 参数 | | 类型 | | 必填 | | 说明
+ | | file | | ShareMediaSource | | 是 | | 最多 100 MiB，不能为空文件
+ | | fileName | | String? | | 否 | | 显示用文件名，最多 255 字节。强烈建议传入带扩展名的名称；未传时为 file，可能被 WorkBuddy 的文件类型过滤拒绝
+ | | mimeType | | String? | | 否 | | type/subtype 格式，不带参数，最多 127 字节；未传时为 application/octet-stream
+媒体来源 ShareMediaSource
+ | | 工厂方法 | | 适用场景 | | 说明
+ | | ShareMediaSource.fromData(_ data: Data) | | 内存中的数据 | | 构造时复制一份数据，之后修改原 Data 不影响请求
+ | | ShareMediaSource.fromFileURL(_ url: URL) | | 本地文件，或通过文件选择器取得的文件 | | 构造时只保存 URL，到 share 通过能力检查后才读取
+构造 ShareMediaSource 时不读文件、不下载网络资源，也不申请任何权限。
+对于 UIDocumentPickerViewController 等返回的安全作用域 URL，SDK 会尝试调用 startAccessingSecurityScopedResource()，复制完成后再释放；你也可以自己提前获取访问权限。
+文件不可读或没有访问权限时，返回 FAILED / RESOURCE_UNAVAILABLE。
+SDK 以 64 KiB 为单位分块读取并计算 SHA-256，超过上限会立即停止读取。读取在后台任务中执行，不阻塞主线程。
+在 share 返回之前，请不要修改或删除源文件。
+标题、描述与缩略图 ShareMetadata
+ShareMetadata(
+ title: "标题", // 可选，最多 1 KiB
+ description: "描述", // 可选，最多 4 KiB
+ thumbnail: .fromData(png) // 可选，PNG / JPEG，最多 256 KiB
+)
+四类请求都可以带 metadata，省略时为空。
+缩略图与原图相互独立：缩略图不能替代原图，也不会从原图自动生成。
+当前版本的 WorkBuddy 只会校验缩略图，不会展示它。
+推荐建议 suggestions
+TextShareRequest(text: "会议纪要……", suggestions: ["总结主要观点", "整理待办事项", "提炼关键结论"])
+类型为 [String]，默认空数组。SDK 按顺序只保留前 3 条原文，重复项和空白项也会保留并占用名额。
+SDK 不裁剪、不截断、不改写建议内容。WorkBuddy 每条最多显示前 14 个字符，用户点击后追加到输入框。
+使用签名时，后台必须对这 3 条原文按顺序计算摘要，见 OpenSDK 签名开发手册
+带签名分享
+如果后台生成了签名包，将 5 个字段原样传入：
+// 从你自己的后台获取本次分享的签名包
+let signature = SignaturePayload(
+ kid: payload.kid, // 必须与 register 时的 kid 完全一致
+ message: payload.message,
+ nonce: payload.nonce,
+ timestamp: payload.timestamp, // 字符串，不要转成数字
+ sig: payload.sig
+)
+let result = try await WorkBuddyOpen.share(
+ TextShareRequest(text: text, signature: signature, suggestions: suggestions)
+)
+签名包与本次请求的内容绑定。请先确定最终的文本、标题、描述、媒体和建议，再请求后台签名，之后不要再修改。
+signature.kid 与注册的 kid 不一致时，SDK 直接返回 FAILED / INVALID_SIGNATURE。除此之外，SDK 不校验签名内容，由 WorkBuddy 负责验证。
+签名包有效期很短（服务端以 timestamp 为准，最多 300 秒），请在分享前即时获取，不要缓存。
+一旦传入签名，WorkBuddy 验签失败就会拒绝，不会降级为无签名分享。
+处理分享结果
+func handle(_ result: ShareResult) {
+ switch result.status {
+ case .handedOff:
+ // 已拉起 WorkBuddy 并交出内容。不代表已到达输入框，也不代表用户已发送
+ break
+ case .failed:
+ switch result.errorCode {
+ case .notRegistered: break // 未调用 register
+ case .notImplemented: break // register 时没有传 NativeShareTransport()
+ case .unavailable: break // 检查 LSApplicationQueriesSchemes 是否声明 workbuddy-opensdk
+ case .unsupportedCapability: break // WorkBuddy 未安装或版本不支持，可引导 openAppStore()
+ case .payloadTooLarge: break // 内容超过大小限制
+ default: break
+ }
+ case .cancelled:
+ break // 预留状态，当前内置 transport 不会返回
+ @unknown default:
+ break
+ }
+}
+result.requestId 是本次调用由 SDK 生成的 UUID，仅用于在你的应用内关联日志，不是服务端 ID。
+完整错误码见 结果与错误码。
+注意事项
+前台调用：请在应用处于前台、由用户操作触发时调用 share，系统才会拉起 WorkBuddy。
+大文件走剪贴板：原始大小 ≥ 460,800 字节（450 KiB）的图片或文件，通过本地剪贴板以文件形式交给 WorkBuddy，有效期 10 分钟，不会跨设备同步。之后 WorkBuddy 读取前，如果你的应用或其他应用改写了剪贴板，这次分享会被 WorkBuddy 拒绝，SDK 已返回的 HANDED_OFF 也不会变更。
+同时只有一个大文件分享：同一进程中，后一次分享会回收前一次未读取的剪贴板文件。
+取消：取消调用 share 的 Task 时，SDK 在读取间隙检查取消状态，并抛出 CancellationError。
+重复调用：每次 share 都会生成新的 requestId。使用签名时，WorkBuddy 按 appId + nonce 去重，同一个签名包再次分享会被当作重复请求忽略。每次新的分享都要由后台签发新的签名包。
+Android 接入指南和开发手册
+接入指南
+本文介绍如何在 Android 应用中集成 WorkBuddy Open SDK 并完成注册。具体分享方法见开发手册。
+1. 环境要求
+ | | 项目 | | 要求
+ | | 最低系统版本 | | Android 5.0（API 21）
+ | | 构建环境 | | JDK 17；SDK 使用 compileSdk 34 构建
+ | | 工程要求 | | 启用 AndroidX；使用 Kotlin 协程调用 share（suspend 函数）
+ | | 传递依赖 | | Kotlin stdlib、androidx.core:core:1.13.1、org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2（通过 Maven 接入时自动解析）
+ | | WorkBuddy | | 设备上安装包名为 com.tencent.workbuddy.app、versionName ≥ 1.0.0 并声明 OpenSDK 协议 v1 的 WorkBuddy
+2. 在开放平台登记应用
+接入前，在 WorkBuddy 开放平台完成以下登记：
+创建应用，获得 appId，格式为 app_ 开头、总长度 5–64 位，只能包含 ASCII 字母、数字和下划线。
+获得 kid，即密钥标识，长度 1–128 个可见 ASCII 字符。即使不使用签名，register 也要求传入 kid。
+登记 Android 终端信息：
+包名（applicationId）；
+签名证书 SHA-256 指纹：64 位大写十六进制，不带冒号。
+WorkBuddy 收到分享后，会检查 SDK 带上的包名是否与登记值一致，并检查登记的指纹是否在 SDK 采集到的签名证书指纹集合中，任一不符就拒绝。
+获取签名证书 SHA-256 指纹
+方法一：使用 keytool 查看签名证书，取 SHA256: 一行，去掉冒号并转为大写：
+keytool -list -v -keystore your-release.jks -alias your-alias
+方法二：在调试构建中直接打印 SDK 会采集到的值（与注册时的采集逻辑相同）：
+val identity = com.tencent.workbuddy.opensdk.AndroidIdentity.capture(context)
+Log.d("WorkBuddy", "${identity.packageName} ${identity.certificateFingerprints}")
+注意事项：
+Debug 和 Release 通常使用不同的签名证书，联调哪个版本就要登记哪个版本的指纹。
+如果使用 Google Play 应用签名等由商店重新签名的方案，用户设备上实际安装的是商店签名，请登记商店后台提供的应用签名证书指纹。
+Android 9（API 28）及以上，SDK 读取当前所有签名者；轮换前的历史证书不计入。
+3. 获取 SDK
+请在《SDK版本说明与资源下载》获取 Android 发行包 WorkBuddyOpenSDK-Android-0.1.0.zip，该包尚未发布到公共 Maven 仓库。解压后包含一个本地 Maven 仓库目录 maven/，其中有 AAR、POM、Gradle 模块元数据和源码包，Maven 坐标为：
+com.tencent.workbuddy:open-sdk:0.1.0
+4. 集成 SDK
+4.1 添加仓库
+在 settings.gradle.kts 中添加解压后的 maven/ 目录，同时保留 Google / Maven Central 仓库，用来解析 SDK 的传递依赖：
+dependencyResolutionManagement {
+ repositories {
+ maven {
+ url = uri("/path/to/distribution/maven")
+ content { includeModule("com.tencent.workbuddy", "open-sdk") }
+ }
+ google()
+ mavenCentral()
+ }
+}
+4.2 添加依赖
+在应用模块的 build.gradle.kts 中：
+dependencies {
+ implementation("com.tencent.workbuddy:open-sdk:0.1.0")
+}
+也可以只复制 AAR，用 implementation(files("libs/open-sdk-0.1.0.aar")) 引入。但这种方式不会解析 POM，需要自己补齐同版本的 Kotlin stdlib、androidx.core:core:1.13.1 和 kotlinx-coroutines-android:1.10.2。推荐使用 Maven 目录接入。不要同时引入 AAR 和 SDK 源码模块，否则会出现重复类。
+5. 工程配置
+5.1 Manifest 自动合并的内容
+AAR 自带以下声明，构建时自动合并到你的应用，不需要手动添加：
+ 让 Android 11 及以上能看到 WorkBuddy 包，安装检测和分享能力检查都依赖它。请勿用 tools:node="remove" 移除。移除后 checkAppInstallation 可能返回 NOT_DETECTED，分享返回 UNAVAILABLE。
+FileProvider 只用于把 SDK 自己生成的图片、文件副本以临时只读权限授权给 WorkBuddy。authority 带你的 applicationId 前缀，不会和其他 FileProvider 冲突。
+SDK 不需要 QUERY_ALL_PACKAGES，也不需要存储权限或网络权限。
+5.2 代码混淆
+AAR 自带 consumer 混淆规则，开启 R8 / ProGuard 时自动生效，不需要额外配置。规则内容如下，仅供核对：
+-keepattributes RuntimeVisibleAnnotations
+-keep @interface com.tencent.workbuddy.opensdk.MinVersion
+-keep interface com.tencent.workbuddy.opensdk.ShareApi { *; }
+5.3 不需要的配置
+回调 Activity（例如 WXEntryActivity）：WorkBuddy 不会回调你的应用，不需要声明任何回调组件。
+广播接收器或 Intent Filter：不需要。
+6. 注册
+建议在 Application.onCreate 中调用一次 register，必须显式传入 NativeShareTransport(context)：
+import android.app.Application
+import com.tencent.workbuddy.opensdk.NativeShareTransport
+import com.tencent.workbuddy.opensdk.ShareInitializationErrorCode
+import com.tencent.workbuddy.opensdk.ShareInitializationException
+import com.tencent.workbuddy.opensdk.WorkBuddyOpen
+class App : Application() {
+ override fun onCreate() {
+ super.onCreate()
+ try {
+ WorkBuddyOpen.register(
+ this,
+ appId = "app_YOUR_REGISTERED_ID",
+ kid = "key_YOUR_REGISTERED_KEY",
+ transport = NativeShareTransport(this),
+ )
+ } catch (e: ShareInitializationException) {
+ // e.code == ShareInitializationErrorCode.ALREADY_REGISTERED：本进程已注册，沿用首次配置
+ } catch (e: IllegalArgumentException) {
+ // appId / kid / 包名 / 证书指纹格式无效
+ } catch (e: IllegalStateException) {
+ // 无法读取本应用签名证书
+ }
+ }
+}
+注册规则：
+SDK 自动读取本应用包名和当前签名证书 SHA-256 指纹，不需要手动填写。SDK 不会持有传入的 Context，只使用 applicationContext。
+每个进程只能成功注册一次，之后再调用 register 都会抛出 ShareInitializationException（code == ALREADY_REGISTERED），即使参数相同，首次配置也保持不变。SDK 不提供注销或重置。多进程应用中，每个需要分享的进程都要各自注册。
+ShareInitializationException 继承自 IllegalStateException，所以 catch 时要先捕获它。
+首次注册失败不会留下任何状态，修正后可以重试。
+未注册就调用 share，返回 FAILED / NOT_REGISTERED。
+不传 transport 时使用占位实现，分享一律返回 FAILED / NOT_IMPLEMENTED。
+Java 调用时，所有参数都要传：
+WorkBuddyOpen.register(context, "app_YOUR_REGISTERED_ID", "key_YOUR_REGISTERED_KEY", new NativeShareTransport(context));
+7. 检测 WorkBuddy 是否安装
+不需要注册，可以随时同步调用，Java 也可以直接调用：
+when (WorkBuddyOpen.checkAppInstallation(context)) {
+ AppInstallationStatus.DETECTED -> { /* 检测到 WorkBuddy；能否分享仍由 share 判断 */ }
+ AppInstallationStatus.NOT_DETECTED -> { /* 未检测到；可能未安装或系统可见性受限 */ }
+ AppInstallationStatus.UNKNOWN -> { /* 平台查询失败，可稍后重试 */ }
+}
+只查询当前用户下的 com.tencent.workbuddy.app，每次实时查询，不缓存结果。
+不比较版本，也不检查协议支持。已安装但被禁用的 WorkBuddy 同样返回 DETECTED。
+NOT_DETECTED 不能作为“确实已卸载”的依据。
+8. 引导下载 WorkBuddy
+Android 只提供官网地址，由你决定展示、复制还是打开：
+val url = WorkBuddyOpen.getOfficialWebsiteUrl() // "https://www.workbuddy.cn/"
+startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+这个方法不需要注册和 Context，不访问网络，不打开浏览器，也不下载 APK。
+9. 验证接入
+在真机上安装支持 OpenSDK 的 WorkBuddy 并登录。
+运行你的应用：checkAppInstallation 应返回 DETECTED。
+调用一次文本分享，share 应返回 HANDED_OFF，并拉起 WorkBuddy。
+在 WorkBuddy 中确认文本已出现在输入框。如果没有出现，按 Open API 章节的排查清单 检查包名、证书指纹登记和登录状态。
+10. 隐私与合规
+SDK 不采集设备标识，不上报数据，也不记录分享内容。
+SDK 采集的身份信息只有本应用自己的包名和签名证书指纹，它们会随分享请求交给 WorkBuddy，用于核对开放平台登记。
+个人信息处理规则和正式许可协议待发布。
+开发手册
+阅读本文前，请先完成接入指南中的集成和注册。
+基本调用
+WorkBuddyOpen.share(request) 是 suspend 函数，返回 ShareResult。可以在任意协程中调用，SDK 内部把文件读取切换到 Dispatchers.IO，把拉起 WorkBuddy 切换到主线程：
+import androidx.lifecycle.lifecycleScope
+import com.tencent.workbuddy.opensdk.*
+import kotlinx.coroutines.launch
+lifecycleScope.launch {
+ val result = WorkBuddyOpen.share(TextShareRequest("分享内容"))
+ handle(result)
+}
+所有请求类型的构造参数顺序都是：先传内容，再传可选的 signature、metadata；文件请求随后是 fileName、mimeType；最后是 suggestions。Kotlin 推荐使用具名参数。
+分享文本
+val request = TextShareRequest(
+ text = "季度复盘要点：\n1. 收入增长 12%\n2. 新增客户 30 家",
+ metadata = ShareMetadata(title = "季度复盘"),
+ suggestions = listOf("总结主要观点", "整理待办事项"),
+)
+val result = WorkBuddyOpen.share(request)
+ | | 参数 | | 类型 | | 必填 | | 说明
+ | | text | | String | | 是 | | 不能为空或只有空白字符；最多 64 KiB（UTF-8）；不能包含不成对的 UTF-16 代理字符
+分享链接
+val request = LinkShareRequest(
+ url = "https://www.example.com/article/123",
+ metadata = ShareMetadata(title = "文章标题", description = "文章摘要"),
+)
+val result = WorkBuddyOpen.share(request)
+ | | 参数 | | 类型 | | 必填 | | 说明
+ | | url | | String | | 是 | | 带主机名的绝对 http / https URL，最多 16 KiB。SDK 不改写 URL。格式要求见移动端分享说明
+分享图片
+val bytes: ByteArray = contentResolver.openInputStream(imageUri)!!.use { it.readBytes() }
+val request = ImageShareRequest(
+ image = ShareMediaSource.fromBytes(bytes),
+ metadata = ShareMetadata(thumbnail = thumbnailBytes?.let(ShareMediaSource::fromBytes)),
+)
+val result = WorkBuddyOpen.share(request)
+也可以直接传 URI，不必先读到内存：
+ImageShareRequest(image = ShareMediaSource.fromContentUri(imageUri))
+ | | 参数 | | 类型 | | 必填 | | 说明
+ | | image | | ShareMediaSource | | 是 | | 仅支持 PNG / JPEG，最多 20 MiB；每边 ≤ 16,384 像素，总像素 ≤ 40,000,000
+请使用原始图片数据，不要先解码成 Bitmap 再 compress()。重新编码会改变字节内容，使用签名时会导致摘要不匹配。
+SDK 根据文件头识别格式，不会转码或压缩。
+SDK 内部把图片命名为 image.png 或 image.jpg，MIME 类型为 image/png 或 image/jpeg。
+分享文件
+val request = FileShareRequest(
+ file = ShareMediaSource.fromContentUri(documentUri),
+ fileName = "2026Q3-复盘.pdf",
+ mimeType = "application/pdf",
+)
+val result = WorkBuddyOpen.share(request)
+ | | 参数 | | 类型 | | 必填 | | 说明
+ | | file | | ShareMediaSource | | 是 | | 最多 100 MiB，不能为空文件
+ | | fileName | | String? | | 否 | | 显示用文件名，最多 255 字节。强烈建议传入带扩展名的名称；未传时为 file，可能被 WorkBuddy 的文件类型过滤拒绝
+ | | mimeType | | String? | | 否 | | type/subtype 格式，不带参数，最多 127 字节；未传时为 application/octet-stream
+媒体来源 ShareMediaSource
+ | | 工厂方法 | | 适用场景 | | 说明
+ | | ShareMediaSource.fromBytes(ByteArray) | | 内存中的数据 | | 构造时复制一份数据。读取 bytes 属性得到的也是副本
+ | | ShareMediaSource.fromFile(File) | | 应用可读的本地文件，例如私有目录中的文件 | | 构造时只保存路径
+ | | ShareMediaSource.fromContentUri(Uri) | | content:// URI，例如 ACTION_OPEN_DOCUMENT、相册选择器返回的 URI | | 必须是 content scheme，且带 authority
+构造时不读文件、不下载网络资源，也不申请 URI 权限。通过能力检查后，SDK 才开始读取。
+你的应用必须已经拥有该 URI 的读取权限。 SDK 不会调用 takePersistableUriPermission。如果 URI 权限只在某个 Activity 存续期间有效，请在它有效期间完成分享。
+文件不存在、不可读或没有权限时，返回 FAILED / RESOURCE_UNAVAILABLE。
+SDK 读取源文件，在自己的缓存目录生成副本，再通过 SDK 内置的 FileProvider 以临时只读权限授予 WorkBuddy（仅授予 com.tencent.workbuddy.app）。源文件不会被修改，路径也不会交给 WorkBuddy。
+在 share 返回之前，请不要修改或删除源文件。
+标题、描述与缩略图 ShareMetadata
+ShareMetadata(
+ title = "标题", // 可选，最多 1 KiB
+ description = "描述", // 可选，最多 4 KiB
+ thumbnail = ShareMediaSource.fromBytes(png), // 可选，PNG / JPEG，最多 256 KiB
+)
+四类请求都可以带 metadata，省略时为空。
+缩略图与原图相互独立：缩略图不能替代原图，也不会从原图自动生成。
+当前版本的 WorkBuddy 只会校验缩略图，不会展示它。
+推荐建议 suggestions
+TextShareRequest("会议纪要……", suggestions = listOf("总结主要观点", "整理待办事项", "提炼关键结论"))
+类型为 List，默认空列表。SDK 按顺序只保留前 3 条原文，重复项和空白项也会保留并占用名额。之后修改传入的列表不会影响请求。
+SDK 不裁剪、不截断、不改写建议内容。WorkBuddy 每条最多显示前 14 个字符，用户点击后追加到输入框。
+使用签名时，后台必须对这 3 条原文按顺序计算摘要，见 OpenSDK 签名开发手册。
+带签名分享
+// 从你自己的后台获取本次分享的签名包
+val signature = SignaturePayload(
+ kid = payload.kid, // 必须与 register 时的 kid 完全一致
+ message = payload.message,
+ nonce = payload.nonce,
+ timestamp = payload.timestamp, // String，不要转成数字
+ sig = payload.sig,
+)
+val result = WorkBuddyOpen.share(TextShareRequest(text, signature = signature, suggestions = suggestions))
+签名包与本次请求的内容绑定。请先确定最终的文本、标题、描述、媒体和建议，再请求后台签名，之后不要再修改。
+signature.kid 与注册的 kid 不一致时，SDK 直接返回 FAILED / INVALID_SIGNATURE。除此之外，SDK 不校验签名内容，由 WorkBuddy 负责验证。
+签名包有效期很短（服务端以 timestamp 为准，最多 300 秒），请在分享前即时获取，不要缓存。
+一旦传入签名，WorkBuddy 验签失败就会拒绝，不会降级为无签名分享。
+处理分享结果
+fun handle(result: ShareResult) {
+ when (result.status) {
+ ShareStatus.HANDED_OFF -> {
+ // 已拉起 WorkBuddy 并交出内容。不代表已到达输入框，也不代表用户已发送
+ }
+ ShareStatus.FAILED -> when (result.errorCode) {
+ ShareErrorCode.NOT_REGISTERED -> { /* 未调用 register */ }
+ ShareErrorCode.NOT_IMPLEMENTED -> { /* register 时没有传 NativeShareTransport */ }
+ ShareErrorCode.UNAVAILABLE -> { /* WorkBuddy 未安装、不可见或无法识别版本 */ }
+ ShareErrorCode.UNSUPPORTED_CAPABILITY -> { /* WorkBuddy 版本过低，引导用户升级 */ }
+ ShareErrorCode.PAYLOAD_TOO_LARGE -> { /* 内容超过大小限制 */ }
+ else -> { /* 见错误码文档 */ }
+ }
+ ShareStatus.CANCELLED -> { /* 预留状态，当前内置 transport 不会返回 */ }
+ }
+}
+result.requestId 是本次调用由 SDK 生成的 UUID，仅用于在你的应用内关联日志，不是服务端 ID。
+完整错误码见结果与错误码。
+Java 调用
+share 是 Kotlin suspend 函数，Java 无法直接调用。建议在 Kotlin 中封装一层，再暴露回调或 CompletableFuture 给 Java 使用。register、checkAppInstallation、getOfficialWebsiteUrl 和请求类构造函数都可以直接在 Java 中调用。构造函数没有默认参数重载，所有参数都要显式传入：
+TextShareRequest request = new TextShareRequest("分享内容", null, new ShareMetadata(null, null, null), Collections.emptyList());
+注意事项
+前台调用：SDK 通过 startActivity 拉起 WorkBuddy。Android 10 起系统限制后台启动 Activity，请在应用处于前台、由用户操作触发时调用。
+能力检查：每次分享前，SDK 都会检查 com.tencent.workbuddy.app 是否声明了 OpenSDK 协议 v1，以及 versionName 是否 ≥ 1.0.0。
+副本回收：SDK 最多同时保留 4 个请求的媒体副本，每个最长 10 分钟。超出时回收最早的请求并撤销它的 URI 授权，WorkBuddy 若尚未读取完成就会读取失败。请避免短时间内连续分享多个大文件。
+取消：取消所在协程时，SDK 在读取间隙检查取消状态，并抛出 CancellationException，不会把它转成 CANCELLED 结果。
+重复调用：每次 share 都会生成新的 requestId。使用签名时，WorkBuddy 按 appId + nonce 去重，同一个签名包再次分享会被重复请求忽略。每次新的分享都要由后台签发新的签名包。
+鸿蒙接入指南和开发手册
+接入指南
+本文介绍如何在 HarmonyOS 应用中集成 WorkBuddy Open SDK 并完成注册。具体分享方法见开发手册。
+1. 环境要求
+ | | 项目 | | 要求
+ | | 系统版本 | | HarmonyOS 6.0.0（API 20）及以上，与 SDK 的 compatibleSdkVersion 一致
+ | | 开发工具 | | DevEco Studio；依赖使用 OHPM 解析
+ | | 应用模型 | | Stage 模型；注册、分享和下载引导都需要 common.UIAbilityContext
+ | | WorkBuddy | | 设备上安装注册了 workbuddy-opensdk://share 入口的 WorkBuddy 版本
+2. 在开放平台登记应用
+接入前，在 WorkBuddy 开放平台完成以下登记：
+创建应用，获得 appId，格式为 app_ 开头、总长度 5–64 位，只能包含 ASCII 字母、数字和下划线。注意它不是 HarmonyOS 的 appIdentifier。
+获得 kid，即密钥标识，长度 1–128 个可见 ASCII 字符。即使不使用签名，register 也要求传入 kid。
+登记 HarmonyOS 终端信息：
+bundleName；
+appIdentifier：签名信息中的应用唯一标识；
+签名证书 SHA-256 指纹：64 位大写十六进制，不带冒号。
+WorkBuddy 收到无签名分享时核对 bundleName 和 appIdentifier；收到有签名分享时三项都要核对。
+获取终端信息
+最可靠的方法是在调试构建中打印 SDK 实际采集到的值：
+import { HarmonyCallerIdentity } from "@workbuddy/open-sdk";
+const identity = HarmonyCallerIdentity.capture();
+console.info(
+ `${identity.bundleName} ${identity.appIdentifier} ${identity.certificateFingerprint}`,
+);
+capture() 读取的是本应用自己的签名信息，不需要任何权限。调试签名和发布签名的 appIdentifier、证书指纹通常不同，联调哪种签名就要登记哪种签名对应的值。
+3. 获取 SDK
+请在《SDK版本说明与资源下载》获取 workbuddy-open-sdk-0.1.0.har，该包尚未发布到 OHPM 中心仓库。包名为 @workbuddy/open-sdk，内容为 Release 模式编译的纯 ArkTS 实现。
+4. 集成 SDK
+把 HAR 复制到工程中，例如 libs/workbuddy-open-sdk-0.1.0.har。
+在使用 SDK 的模块的 oh-package.json5 中声明依赖：
+{
+ "dependencies": {
+ "@workbuddy/open-sdk": "file:../libs/workbuddy-open-sdk-0.1.0.har"
+ }
+}
+执行 ohpm install --all。
+在代码中导入：
+import { WorkBuddyOpen, NativeShareTransport } from "@workbuddy/open-sdk";
+5. 工程配置
+5.1 配置 querySchemes（必需）
+在 entry 模块的 src/main/module.json5 中追加以下两项，已有的项保留：
+{
+ "module": {
+ "querySchemes": ["workbuddy", "workbuddy-opensdk"]
+ }
+}
+ | | scheme | | 用途 | | 缺失时的表现
+ | | workbuddy | | checkAppInstallation() 安装检测 | | 返回 UNKNOWN
+ | | workbuddy-opensdk | | share 前的分享能力检查 | | 分享返回 FAILED / UNAVAILABLE
+这项配置只能写在寄生 entry 模块，HAR 无法替寄生声明。
+querySchemes 最多 50 个条目，SDK 占用其中两个。
+5.2 权限
+SDK 不需要申请任何权限：
+安装检测和分享能力检查使用 bundleManager.canOpenLink，不需要 GET_BUNDLE_INFO 或 GET_BUNDLE_INFO_PRIVILEGED。
+读取本应用自身签名信息不需要权限。
+图片、文件通过 ability.params.stream 和 READ 标志临时授权给接收方，不需要文件权限。
+5.3 不需要的配置
+不需要在 skills 中声明任何回调 uris，WorkBuddy 不会回调你的应用。
+不需要在 onNewWant 中处理 WorkBuddy 的返回。
+6. 注册
+建议在主 UIAbility 的 onCreate 中注册一次，必须显式传入 NativeShareTransport(context)。如果要分享图片、文件或缩略图，还要传入 context.cacheDir：
+import { AbilityConstant, UIAbility, Want } from "@kit.AbilityKit";
+import {
+ WorkBuddyOpen,
+ NativeShareTransport,
+ ShareInitializationError,
+ ShareInitializationErrorCode,
+} from "@workbuddy/open-sdk";
+export default class EntryAbility extends UIAbility {
+ onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+ try {
+ WorkBuddyOpen.register(
+ "app_YOUR_REGISTERED_ID",
+ "key_YOUR_REGISTERED_KEY",
+ new NativeShareTransport(this.context),
+ this.context.cacheDir,
+ );
+ } catch (error) {
+ if (
+ error instanceof ShareInitializationError &&
+ error.code === ShareInitializationErrorCode.ALREADY_REGISTERED
+ ) {
+ // 本执行环境已注册，沿用首次配置
+ } else {
+ // Invalid appId / Invalid kid / Invalid caller identity / Invalid cache directory
+ }
+ }
+ }
+}
+注册规则：
+SDK 在 register 中同步读取本应用的 bundleName、appIdentifier 和签名证书指纹，不需要手动填写。
+cacheDirectory 必须是绝对路径，一般直接传 context.cacheDir。SDK 只保存这个路径字符串，不保存全局 Context。
+不传时，纯文本和链接分享照常可用；
+需要图片、文件或缩略图的分享返回 FAILED / RESOURCE_UNAVAILABLE。
+在同一执行环境中只能成功注册一次，之后再调用都会抛出 ShareInitializationError（code === ALREADY_REGISTERED），首次配置保持不变。注册状态不会跨 Worker 共享。SDK 不提供注销或重置。
+首次注册失败不会留下任何状态，修正后可以重试。
+未注册就调用 share，返回 FAILED / NOT_REGISTERED。
+不传 transport 时使用占位实现，分享一律返回 FAILED / NOT_IMPLEMENTED。
+7. 检测 WorkBuddy 是否安装
+不需要注册，同步返回：
+import { WorkBuddyOpen, AppInstallationStatus } from "@workbuddy/open-sdk";
+const status: AppInstallationStatus = WorkBuddyOpen.checkAppInstallation();
+// DETECTED：检出 workbuddy:// 的可访问处理者
+// NOT_DETECTED：未检出；可能未安装、被禁用或版本未提供该入口
+// UNKNOWN：查询失败，例如 querySchemes 未声明 workbuddy
+每次实时查询，不缓存结果，也不会拉起 WorkBuddy。
+检出 workbuddy 不代表支持分享。旧版 WorkBuddy 可能只注册了 workbuddy，这种情况下安装检测返回 DETECTED，但分享能力检查不通过。
+8. 引导下载 WorkBuddy
+在用户主动点击“下载 WorkBuddy”时调用，传入当前前台的 UIAbilityContext：
+import { common } from "@kit.AbilityKit";
+import { WorkBuddyOpen } from "@workbuddy/open-sdk";
+async function openStore(context: common.UIAbilityContext): Promise<void> {
+ try {
+ const accepted = await WorkBuddyOpen.openAppStore(context);
+ if (!accepted) {
+ // 应用市场不可用或拉起失败，由你决定提示文案
+ }
+ } catch (error) {
+ // 非预期异常
+ }
+}
+SDK 使用 action: 'ohos.want.action.appdetail' 打开 store://appgallery.huawei.com/app/detail?id=com.tencent.workbuddyohos，不需要新增权限或 querySchemes。
+返回 true 只表示系统接受跳转，不代表用户已下载安装。系统返回的 BusinessError 会被转为 false，其他非预期异常仍会抛出。
+SDK 不缓存 Context，不自动重试，也不回退到网页。
+9. 验证接入
+为工程配置签名（未签名 HAP 不能安装），在真机上安装支持 OpenSDK 的 WorkBuddy 并登录。
+运行你的应用：checkAppInstallation() 应返回 DETECTED。
+调用一次文本分享，share 应返回 HANDED_OFF，并拉起 WorkBuddy。
+在 WorkBuddy 中确认文本已出现在输入框。如果没有出现，按结果与错误码中的排查清单检查 bundleName、appIdentifier 登记和登录状态。
+10. 隐私与合规
+SDK 不采集设备标识，不上报数据，也不记录分享内容。启动失败时只记录数字错误码，不记录内容、URL、文件名或签名。
+SDK 采集的身份信息只有本应用自己的 bundleName、appIdentifier 和签名证书指纹，它们会随分享请求交给 WorkBuddy，用于核对开放平台登记。
+个人信息处理规则和正式许可协议待发布。
+开发手册
+阅读本文前，请先完成接入指南中的集成、querySchemes 配置和注册。
+基本调用
+WorkBuddyOpen.share(request) 返回 Promise：
+import {
+ WorkBuddyOpen,
+ TextShareRequest,
+ ShareResult,
+} from "@workbuddy/open-sdk";
+async function shareText(): Promise<void> {
+ try {
+ const result: ShareResult = await WorkBuddyOpen.share(
+ new TextShareRequest("分享内容"),
+ );
+ handle(result);
+ } catch (error) {
+ // 非预期错误
+ }
+}
+ArkTS 使用位置参数。所有请求类型的构造参数顺序都是：先传内容，再传可选的 signature、metadata；文件请求随后是 fileName、mimeType；最后是 suggestions。需要跳过中间参数时，signature 传 undefined，metadata 传 new ShareMetadata()。
+分享文本
+const request = new TextShareRequest(
+ "季度复盘要点：\n1. 收入增长 12%\n2. 新增客户 30 家",
+ undefined, // signature
+ new ShareMetadata("季度复盘"), // metadata
+ ["总结主要观点", "整理待办事项"], // suggestions
+);
+const result = await WorkBuddyOpen.share(request);
+ | | 参数 | | 类型 | | 必填 | | 说明
+ | | text | | string | | 是 | | 不能为空或只有空白字符；最多 64 KiB（UTF-8）；不能包含不成对的 UTF-16 代理字符
+分享链接
+const request = new LinkShareRequest(
+ "https://www.example.com/article/123",
+ undefined,
+ new ShareMetadata("文章标题", "文章摘要"),
+);
+const result = await WorkBuddyOpen.share(request);
+ | | 参数 | | 类型 | | 必填 | | 说明
+ | | url | | string | | 是 | | 带主机名的绝对 http / https URL，最多 16 KiB。SDK 不改写 URL。格式要求见移动端分享说明
+分享图片
+const thumbnail =
+ thumbnailBytes === undefined
+ ? undefined
+ : ShareMediaSource.fromBytes(thumbnailBytes);
+const request = new ImageShareRequest(
+ ShareMediaSource.fromBytes(imageBytes), // 原始 PNG / JPEG 字节（ArrayBuffer）
+ undefined,
+ new ShareMetadata(undefined, undefined, thumbnail),
+);
+const result = await WorkBuddyOpen.share(request);
+ | | 参数 | | 类型 | | 必填 | | 说明
+ | | image | | ShareMediaSource | | 是 | | 仅支持 PNG / JPEG，最多 20 MiB；每边 ≤ 16,384 像素，总像素 ≤ 40,000,000
+请使用原始图片数据，不要先解码成 PixelMap 再重新打包。重新编码会改变字节内容，使用签名时会导致摘要不匹配。
+SDK 根据文件头识别格式，不会转码或压缩。
+SDK 内部把图片命名为 image.png 或 image.jpg，MIME 类型为 image/png 或 image/jpeg。
+分享文件
+import { fileUri } from "@kit.CoreFileKit";
+const uri = fileUri.getUriFromPath(`${context.filesDir}/report.pdf`); // 必须是 file:// URI
+const request = new FileShareRequest(
+ ShareMediaSource.fromFileUri(uri),
+ undefined,
+ new ShareMetadata(),
+ "2026Q3-复盘.pdf", // fileName
+ "application/pdf", // mimeType
+);
+const result = await WorkBuddyOpen.share(request);
+ | | 参数 | | 类型 | | 必填 | | 说明
+ | | file | | ShareMediaSource | | 是 | | 最多 100 MiB，不能为空文件
+ | | fileName | | string |undefined | | 否 | | 
+ | | mimeType | | string |undefined | | 否 | | 
+媒体来源 ShareMediaSource
+ | | 工厂方法 | | 适用场景 | | 说明
+ | | ShareMediaSource.fromBytes(bytes: ArrayBuffer) | | 内存中的数据 | | 构造时复制一份数据。读取 bytes 属性得到的也是副本
+ | | ShareMediaSource.fromFileUri(uri: string) | | 沙箱文件，或通过 Picker 取得读取权限的文件 | | 必须以 file:// 开头。沙箱路径可用 fileUri.getUriFromPath(path) 转换
+构造时不读文件，也不申请权限。通过能力检查后，SDK 才用 fileIo 异步读取。
+你的应用必须已经能读取该 URI。文件不存在、不可读或没有权限时，返回 FAILED / RESOURCE_UNAVAILABLE。
+使用图片、文件或缩略图时，register 必须传入 cacheDirectory，否则返回 FAILED / RESOURCE_UNAVAILABLE。
+SDK 在应用缓存目录下生成本次专用副本，再通过 ability.params.stream 和 READ 标志临时授权给 WorkBuddy。源文件不会被修改，路径也不会交给 WorkBuddy。
+在 share 返回之前，请不要修改或删除源文件。
+标题、描述与缩略图 ShareMetadata
+new ShareMetadata(
+ "标题", // title，可选，最多 1 KiB
+ "描述", // description，可选，最多 4 KiB
+ ShareMediaSource.fromBytes(pngBytes), // thumbnail，可选，PNG / JPEG，最多 256 KiB
+);
+四类请求都可以带 metadata，省略时为空。
+缩略图与原图相互独立：缩略图不能替代原图，也不会从原图自动生成。
+当前版本的 WorkBuddy 只会校验缩略图，不会展示它。
+推荐建议 suggestions
+new TextShareRequest("会议纪要……", undefined, new ShareMetadata(), [
+ "总结主要观点",
+ "整理待办事项",
+ "提炼关键结论",
+]);
+类型为 string[]，默认空数组。SDK 按顺序只保留前 3 条原文，重复项和空白项也会保留并占用名额。读取 request.suggestions 得到的是副本。
+SDK 不裁剪、不截断、不改写建议内容。WorkBuddy 每条最多显示前 14 个字符，用户点击后追加到输入框。
+使用签名时，后台必须对这 3 条原文按顺序计算摘要，见 OpenSDK 签名开发手册。
+带签名分享
+import { SignaturePayload } from "@workbuddy/open-sdk";
+// 从你自己的后台获取本次分享的签名包；参数顺序为 kid、message、nonce、timestamp、sig
+const signature = new SignaturePayload(
+ payload.kid,
+ payload.message,
+ payload.nonce,
+ payload.timestamp,
+ payload.sig,
+);
+const result = await WorkBuddyOpen.share(
+ new TextShareRequest(text, signature, new ShareMetadata(), suggestions),
+);
+kid 必须与 register 时的 kid 完全一致，否则 SDK 直接返回 FAILED / INVALID_SIGNATURE。除此之外，SDK 不校验签名内容，由 WorkBuddy 负责验证。
+timestamp 是字符串，不要转成数字。
+签名包与本次请求的内容绑定。请先确定最终的文本、标题、描述、媒体和建议，再请求后台签名，之后不要再修改。
+签名包有效期很短（服务端以 timestamp 为准，最多 300 秒），请在分享前即时获取，不要缓存。
+一旦传入签名，WorkBuddy 验签失败就会拒绝，不会降级为无签名分享。
+处理分享结果
+import { ShareResult, ShareStatus, ShareErrorCode } from "@workbuddy/open-sdk";
+function handle(result: ShareResult): void {
+ if (result.status === ShareStatus.HANDED_OFF) {
+ // 已拉起 WorkBuddy 并交出内容。不代表已到达输入框，也不代表用户已发送
+ return;
+ }
+ switch (result.errorCode) {
+ case ShareErrorCode.NOT_REGISTERED:
+ break; // 未调用 register
+ case ShareErrorCode.NOT_IMPLEMENTED:
+ break; // register 时没有传 NativeShareTransport
+ case ShareErrorCode.UNAVAILABLE:
+ break; // 检查 entry 的 querySchemes 是否声明 workbuddy-opensdk
+ case ShareErrorCode.UNSUPPORTED_CAPABILITY:
+ break; // WorkBuddy 未安装或版本不支持，可引导 openAppStore
+ case ShareErrorCode.RESOURCE_UNAVAILABLE:
+ break; // 媒体不可读，或 register 未传 cacheDirectory
+ default:
+ break;
+ }
+}
+result.requestId 是本次调用由 SDK 生成的 UUID，仅用于在你的应用内关联日志，不是服务端 ID。
+ShareStatus.CANCELLED 是预留状态，当前内置 transport 不会返回。ArkTS 版本也没有取消分享的入口。
+完整错误码见结果与错误码。
+注意事项
+前台调用：SDK 用注册时传入的 UIAbilityContext 调用 startAbility 拉起 WorkBuddy，请在应用处于前台、由用户操作触发时调用。
+隐式拉起：SDK 使用 ohos.want.action.viewData 和 workbuddy-opensdk://share?... 隐式匹配接收方，不指定 bundleName。如果设备上有多个应用声明了这个入口，由系统决定或让用户选择。
+能力检查：每次分享前，SDK 都会用 canOpenLink('workbuddy-opensdk://share') 检查。它只能说明有应用能处理这个入口，不能核验对方的身份和版本。
+副本回收：SDK 最多同时保留 4 个请求的媒体副本，每个最长 10 分钟。超出时回收最早的请求，WorkBuddy 若尚未读取完成就会读取失败。请避免短时间内连续分享多个大文件。
+重复调用：每次 share 都会生成新的 requestId。使用签名时，WorkBuddy 按 appId + nonce 去重，同一个签名包再次分享会被当作重复请求忽略。每次新的分享都要由后台签发新的签名包。
+移动端分享说明
+接入 WorkBuddy Open SDK 后，你的应用可以把文本、链接、图片和文件分享到 WorkBuddy。WorkBuddy 收到内容后放入输入框草稿或作为附件，不会自动发送，由用户确认、编辑后自己发送。
+支持的分享类型
+ | | 类型 | | 请求类 | | 必填内容 | | 可选内容 | | 在 WorkBuddy 中的效果
+ | | 文本 | | TextShareRequest | | text | | 标题、描述、缩略图、推荐建议 | | 填入当前前台会话的输入框
+ | | 链接 | | LinkShareRequest | | url（HTTP / HTTPS） | | 同上 | | 在输入框中显示为可删除的链接卡片
+ | | 图片 | | ImageShareRequest | | image（PNG / JPEG 原始数据或文件） | | 同上 | | 进入图片预览或附件
+ | | 文件 | | FileShareRequest | | file（任意文件） | | 文件名、MIME 类型提示，以及上述内容 | | 进入文件预览或附件
+四类请求共用以下可选参数：
+ | | 参数 | | 说明
+ | | signature | | 后台生成的签名包，可省略，见下文“两种授权模式”
+ | | metadata.title / metadata.description | | 展示用标题和描述。链接卡片会显示 title，未设置时显示 URL
+ | | metadata.thumbnail | | 缩略图，PNG / JPEG，独立于原图，不能用来替代原图
+ | | suggestions | | 推荐建议列表，SDK 只保留前 3 条
+WorkBuddy 侧的展示规则
+文本
+只有当前前台输入框为空时才填入。已有草稿时不覆盖也不追加。
+超过 20,000 字符的部分会被截断。
+不会新建会话，也不会自动发送。
+链接
+显示为一张链接卡片，有 title 时显示标题，否则显示 URL，副标题为“网页链接”。卡片不展示描述和缩略图。
+链接卡片可以和用户已输入的正文共存，用户可以删除它。
+URL 不会被拼进正文。用户发送时，链接作为卡片附件只携带一次。
+图片和文件
+沿用 WorkBuddy 现有的文件分享流程，进入预览或附件，同样遵循文件类型过滤、图片压缩和附件大小限制。
+请为文件传入带正确扩展名的 fileName。 未传时文件名为 file，可能被文件类型过滤拒绝。
+SDK 允许单个文件最大 100 MiB，但 WorkBuddy 插入附件时有单文件 20 MiB 等业务限制，超过时可能无法插入。
+ZIP 文件作为普通附件处理。
+推荐建议
+在采用了分享内容的输入框旁竖排显示。每条最多显示前 14 个字符（按用户可见字符计算，一个完整 emoji 算一个），截断后为空的条目不显示。
+用户点击后，建议内容追加到正文，由用户编辑后发送。
+如果分享内容没有实际被采用（例如文本因输入框已有草稿而未填入），这次的建议也不显示。
+两种授权模式
+签名是可选的。WorkBuddy 根据请求里有没有 signature 选择校验方式：
+ | | | | 无签名模式 | | 有签名模式
+ | | 客户端 | | 不传 signature | | 传入后台生成的 SignaturePayload
+ | | 后台 | | 不需要 | | 为每次分享生成签名包
+ | | WorkBuddy 校验 | | 查询开放平台登记信息，核对 appId 与终端身份（包名 / Bundle ID / bundleName 等） | | 调用开放平台验签接口，核对终端身份，并比对内容摘要
+ | | 能证明什么 | | 请求自报的身份与登记一致 | | 内容与后台签发时一致，并在有效期内
+ | | 失败时 | | 拒绝 | | 拒绝，不会降级为无签名模式
+两种模式都不能证明发起分享的一定是你的应用：身份字段由 SDK 自报，签名包在有效期内也可能被重放。签名校验也不是内容审核。
+签名包的生成方法见 OpenSDK签名开发手册。
+大小与格式限制
+等于上限是允许的，超过上限时 share 返回 FAILED / PAYLOAD_TOO_LARGE。
+ | | 字段 / 资源 | | 上限 | | 计算方式
+ | | 文本 | | 64 KiB | | UTF-8 字节数
+ | | 链接 | | 16 KiB | | UTF-8 字节数
+ | | 标题 / 描述 | | 1 KiB / 4 KiB | | UTF-8 字节数
+ | | 缩略图 | | 256 KiB | | 原始字节数
+ | | 图片 | | 20 MiB | | 原始字节数
+ | | 文件 | | 100 MiB | | 原始字节数
+ | | 文件名 / MIME 提示 | | 255 / 127 字节 | | UTF-8 字节数
+ | | 图片和缩略图尺寸 | | 每边 ≤ 16,384 像素，总像素 ≤ 40,000,000 | | 原始编码尺寸，不考虑 EXIF 旋转
+ | | 推荐建议 | | 最多保留 3 条 | | 和其他字段一起受整体封装预算约束（JSON 1 MiB、URL 1.5 MiB）
+格式要求，不满足时返回 FAILED / INVALID_REQUEST：
+文本：不能为空，也不能只有空白字符。SDK 不会裁剪或改写任何内容。
+链接：必须是带主机名的绝对 http / https URL。不能包含空白、控制字符、反斜杠或用户名密码，百分号转义要合法，端口在 0–65535 之间。主机名只能用 ASCII，国际化域名请先转成 Punycode；路径和查询参数可以包含 Unicode。
+文件名：不能为空、.、..，不能包含路径分隔符或控制字符。文件名只用于显示，不会用作存储路径。
+MIME 提示：type/subtype 格式，不带参数。它只是提示，SDK 不验证文件的真实格式。
+图片 / 缩略图：只支持 PNG 和 JPEG。SDK 根据文件头识别格式，不会转码。不支持的格式返回 UNSUPPORTED_MEDIA_TYPE。
+空媒体：内存数据为空返回 INVALID_REQUEST。本地文件为空，在读取后返回 INVALID_REQUEST。
+一次分享的过程
+share 生成本次的 requestId（UUID）。每次调用都会生成新的 ID，即使复用同一个请求对象。
+检查是否已注册，以及 signature.kid 是否与注册时的 kid 一致。
+校验请求内容和大小。
+检查设备上的 WorkBuddy 是否支持 OpenSDK 分享，不支持时不读取任何媒体。
+读取媒体，计算 SHA-256，生成本次专用的临时副本。
+拉起 WorkBuddy 并交出内容，返回 HANDED_OFF。
+WorkBuddy 在你的应用之外完成后续处理：检查登录状态、查询登记信息或验签、校验媒体，最后放入输入框或附件。未登录时会先等待用户登录，等待有时间限制。
+第 7 步的结果不会回传给你的应用。HANDED_OFF 只表示第 6 步成功。
+临时文件与资源
+SDK 为每次分享在自己的缓存目录下生成媒体副本，不修改原文件，也不会把原始路径交给 WorkBuddy。
+Android / HarmonyOS 通过临时只读 URI 授权 WorkBuddy 读取副本，副本最多保留 10 分钟、4 个请求，超出时回收最早的请求。
+iOS：原始大小小于 450 KiB（460,800 字节）的媒体随跳转链接直接传递；大于等于这个值的通过本地剪贴板（不跨设备同步，10 分钟过期）以文件形式传递。SDK 只在剪贴板内容未被他人修改时才清除自己写入的内容。
+连续快速分享多个大文件时，较早的请求可能因副本被回收而无法读取，请避免一次性批量分享。
+不支持的能力
+不支持把内容转发给 WorkBuddy 中的其他联系人或团队，也不支持选择目标会话。
+不支持自动发送消息或新建会话。
+不提供送达回执、结果回调或回跳。
+不支持视频、音乐等专用卡片类型。视频、音频可以按普通文件分享。
+OpenSDK签名开发手册
+本文面向接入方后台开发者，说明如何为一次分享生成签名包 SignaturePayload。签名是可选的；不使用签名时可以跳过本文，参见移动端分享说明。
+1. 签名的作用
+带签名的分享，WorkBuddy 会调用开放平台验签接口，确认三件事：
+签名包由持有 kid 对应私钥的后台签发，并且在有效期内；
+请求中的终端身份（包名和证书指纹 / Bundle ID / bundleName 等）与开放平台登记信息、签名清单三方一致；
+实际收到的文本、链接、媒体、标题、描述和推荐建议，与后台签入的摘要逐字节一致。
+任何一项不满足，WorkBuddy 都会拒绝这次分享，不会降级为无签名模式。
+签名不能证明以下事项：
+发起调用的一定是你的应用：签名包在有效期内被他人拿到后可以重放；
+内容合规：签名不是内容审核。
+2. 准备工作
+在后台生成 RSA 密钥对，私钥只保存在后台，不能下发到客户端，也不能打包进 App。
+在 WorkBuddy 开放平台为应用登记公钥，获得对应的 kid。
+客户端调用 WorkBuddyOpen.register 时传入同一个 kid。签名包里的 kid 与注册值不一致时，SDK 直接返回 FAILED / INVALID_SIGNATURE。
+确认已在开放平台登记终端身份，见各端接入指南的“在开放平台登记应用”一节。
+3. 整体流程
+SDK 只把五个字段原样交给 WorkBuddy，不解码、不校验，也不会重新签名。第 6–8 步发生在 WorkBuddy 内部，结果不会回传给你的应用。
+4. 签名包字段
+后台返回给客户端的签名包包含以下 5 个字段，均为字符串。客户端用它们构造 SignaturePayload：
+ | | 字段 | | 说明 | | 约束
+ | | kid | | 密钥标识 | | 与开放平台登记、客户端 register 时的值完全一致，大小写和首尾空格都不能变
+ | | message | | 业务清单 JSON 的 UTF-8 字节，经标准 Base64（带 = 填充）编码后的字符串 | | 解码后 1–16,384 字节；编码后最多 21,848 个字符；必须是规范编码
+ | | nonce | | 本次签名的随机串 | | 16–64 个字符，只能包含 ASCII 字母、数字、_、-。每次分享都要重新生成
+ | | timestamp | | 签名时间，Unix 时间戳，单位秒 | | 十进制字符串，1–10 位，不能有前导零。必须保持字符串类型
+ | | sig | | RSA 签名结果 | | 签名字节经标准 Base64 编码
+appId 不在签名包中。SDK 会自动把 register 时传入的 appId 与这 5 个字段一起交给 WorkBuddy，后台在生成签名时使用同一个 appId。
+5. 生成步骤
+5.1 确定最终分享内容
+签名绑定的是最终发出的内容。请先确定文本、链接、标题、描述、媒体文件、缩略图和推荐建议，再生成签名。签名之后，客户端对其中任何一项做了修改（包括图片重新编码、文件被替换），WorkBuddy 都会因为摘要不匹配而拒绝。
+推荐由后台根据自己掌握的内容计算摘要。如果摘要由客户端上报，签名只能证明后台同意了这次分享，并不能防止客户端篡改内容。
+5.2 构造业务清单
+业务清单是一个 JSON 对象，字段集合、取值和类型必须与 SDK 实际发送的内容一致。字段顺序不影响校验。
+ | | 字段 | | 类型 | | 必填 | | 说明
+ | | format | | string | | 是 | | 固定为 "workbuddy.share.v1"
+ | | clientPlatform | | string | | 是 | | "android"、"ios" 或 "harmonyos"，与发起分享的客户端平台一致
+ | | type | | string | | 是 | | "TEXT"、"LINK"、"IMAGE" 或 "FILE"
+ | | callerIdentity | | object | | 是 | | 终端身份，见下表
+ | | payload | | object | | 是 | | 内容摘要，见下文
+ | | metadata | | object | | 是 | | 标题、描述和缩略图摘要，见下文
+ | | suggestions | | array | | 否 | | 推荐建议摘要；没有建议时省略该字段
+callerIdentity
+取值必须与 SDK 注册时自动采集的值一致，也要与开放平台登记信息一致：
+ | | 平台 | | 结构 | | 说明
+ | | Android | | {"packageName": "...", "certificateFingerprints": ["..."]} | | 指纹为 64 位大写十六进制、无冒号。数组需与 SDK 采集的当前全部签名者一致，通常只有一个
+ | | iOS | | {"bundleId": "..."} | | 只有 Bundle ID，不含 Team ID
+ | | HarmonyOS | | {"bundleName": "...", "appIdentifier": "...", "certificateFingerprint": "..."} | | 指纹为 64 位大写十六进制、无冒号
+各端获取实际值的方法见对应接入指南（AndroidIdentity.capture、IOSCallerIdentity.capture、HarmonyCallerIdentity.capture）。
+摘要格式
+文本类字段都用摘要对象表示：
+{"byteCount": <原始 UTF-8 字节数>, "sha256": "<原始 UTF-8 字节的 SHA-256，64 位小写十六进制>"}
+对原始字节计算，不要裁剪空白、做 Unicode 归一化、转换换行或改写 URL。
+空字符串 "" 也要计算摘要（byteCount 为 0）。它和“未设置”（JSON null）不等价。
+payload
+ | | type | | payload 结构
+ | | TEXT | | 文本的摘要对象
+ | | LINK | | URL 字符串的摘要对象
+ | | IMAGE | | {"media": <媒体描述>}
+ | | FILE | | {"media": <媒体描述>}
+媒体描述恰好包含以下 6 个字段，基于媒体文件的原始字节计算：
+ | | 字段 | | IMAGE | | FILE
+ | | fileName | | "image.png" 或 "image.jpg"，按实际格式 | | 客户端传入的 fileName；未传时为 "file"
+ | | mimeType | | "image/png" 或 "image/jpeg" | | 客户端传入的 mimeType；未传时为 "application/octet-stream"
+ | | byteCount | | 原始字节数（整数） | | 同左
+ | | sha256 | | 原始字节的 SHA-256，64 位小写十六进制 | | 同左
+ | | width / height | | 原始编码的像素宽高（整数），不考虑 EXIF 旋转 | | null
+metadata
+ | | 字段 | | 说明
+ | | title | | 标题的摘要对象；未设置时为 null
+ | | description | | 描述的摘要对象；未设置时为 null
+ | | thumbnail | | 有缩略图时为媒体描述，fileName 为 "thumbnail.png" 或 "thumbnail.jpg"，mimeType 和尺寸按实际格式填写；没有缩略图时省略该字段，不要写 null
+四类请求都可以带缩略图。缩略图的增删同样参与校验。
+推荐建议
+有推荐建议时，在清单顶层加入 suggestions：按客户端传入顺序，列出 SDK 实际保留的前 3 条原文的摘要对象。
+重复项、空白项和超过 14 个字符的部分都要按原文计算，不要先按 WorkBuddy 的显示规则截断。
+不要签入第 4 条及以后的建议，SDK 不会发送它们。
+没有建议时省略该字段（空数组 [] 也按“无建议”处理）。
+建议的增删、顺序或文字有任何变化，WorkBuddy 都会拒绝。
+5.3 编码 message
+把清单 JSON 序列化为 UTF-8 字节，再做标准 Base64 编码（字符集为 A–Z a–z 0–9 + /，带 = 填充，不换行）。注意不是 URL-safe Base64。
+解码后的清单最多 16,384 字节。清单只包含摘要，不包含原文，所以 64 KiB 的文本也能放得下。
+5.4 生成 nonce 和 timestamp
+nonce：每次分享用安全随机数重新生成，例如 32 个十六进制字符。
+timestamp：取后台当前 Unix 秒，转为字符串。
+WorkBuddy 开放平台的有效窗口为 -30 ≤ 服务端当前时间 − timestamp ≤ 300 秒，请保持后台时钟准确。客户端应在分享前即时获取签名包，不要提前缓存。
+5.5 计算 sig
+使用与 kid 对应的 RSA 私钥，按开放平台验签接口规定的 RS256 签名流程计算签名，再对签名字节做标准 Base64 编码，得到 sig。
+待补充：待签名原文的拼接规则（参与签名的字段及其顺序、分隔方式）以 WorkBuddy 开放平台验签接口说明为准，本文正式发布前补充。SDK 和 WorkBuddy 客户端都不参与这一步计算。
+5.6 返回给客户端
+把 5 个字段原样返回给客户端，客户端用它们构造 SignaturePayload 并调用 share，见各端分享开发手册的“带签名分享”一节。
+6. 示例
+6.1 iOS 文本分享（带标题和两条建议）
+客户端请求：
+TextShareRequest(
+ text: "分享内容",
+ signature: signature,
+ metadata: ShareMetadata(title: "示例标题"),
+ suggestions: ["总结主要观点", "整理待办事项"]
+)
+寄生 Bundle ID 为 com.example.host 时，对应的业务清单：
+{
+ "format": "workbuddy.share.v1",
+ "clientPlatform": "ios",
+ "type": "TEXT",
+ "callerIdentity": {"bundleId": "com.example.host"},
+ "payload": {
+ "byteCount": 12,
+ "sha256": "a840e8381cf382d9ffa5717d9588c214fe605d9c2061afb2f95af4e96fab396e"
+ },
+ "metadata": {
+ "title": {
+ "byteCount": 12,
+ "sha256": "7bcb60020d757ee04d230f4c50eb23734444559df5330cc780d733ed6852097c"
+ },
+ "description": null
+ },
+ "suggestions": [
+ {"byteCount": 18, "sha256": "945c7e05efe6a737741da070b08e0c09590f27e4c62782b4b1ea7d0aabef7e68"},
+ {"byteCount": 18, "sha256": "b2ef5682224e068c543a09ef6182e92109dd500d1413d0cc9776100a11245a4e"}
+ ]
+}
+紧凑序列化（无空格）后进行标准 Base64 编码，得到的 message 为：
+eyJmb3JtYXQiOiJ3b3JrYnVkZHkuc2hhcmUudjEiLCJjbGllbnRQbGF0Zm9ybSI6ImlvcyIsInR5cGUiOiJURVhUIiwiY2FsbGVySWRlbnRpdHkiOnsiYnVuZGxlSWQiOiJjb20uZXhhbXBsZS5ob3N0In0sInBheWxvYWQiOnsiYnl0ZUNvdW50IjoxMiwic2hhMjU2IjoiYTg0MGU4MzgxY2YzODJkOWZmYTU3MTdkOTU4OGMyMTRmZTYwNWQ5YzIwNjFhZmIyZjk1YWY0ZTk2ZmFiMzk2ZSJ9LCJtZXRhZGF0YSI6eyJ0aXRsZSI6eyJieXRlQ291bnQiOjEyLCJzaGEyNTYiOiI3YmNiNjAwMjBkNzU3ZWUwNGQyMzBmNGM1MGViMjM3MzQ0NDQ1NTlkZjUzMzBjYzc4MGQ3MzNlZDY4NTIwOTdjIn0sImRlc2NyaXB0aW9uIjpudWxsfSwic3VnZ2VzdGlvbnMiOlt7ImJ5dGVDb3VudCI6MTgsInNoYTI1NiI6Ijk0NWM3ZTA1ZWZlNmE3Mzc3NDFkYTA3MGIwOGUwYzA5NTkwZjI3ZTRjNjI3ODJiNGIxZWE3ZDBhYWJlZjdlNjgifSx7ImJ5dGVDb3VudCI6MTgsInNoYTI1NiI6ImIyZWY1NjgyMjI0ZTA2OGM1NDNhMDllZjYxODJlOTIxMDlkZDUwMGQxNDEzZDBjYzk3NzYxMDBhMTEyNDVhNGUifV19
+6.2 HarmonyOS 文件分享（空标题、带缩略图）
+客户端分享一个 23 字节的 report.txt，mimeType 为 text/plain，标题为空字符串 ""，带一张 1×1 的 PNG 缩略图：
+{
+ "format": "workbuddy.share.v1",
+ "clientPlatform": "harmonyos",
+ "type": "FILE",
+ "callerIdentity": {
+ "bundleName": "com.example.host",
+ "appIdentifier": "host_app_identifier",
+ "certificateFingerprint": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB"
+ },
+ "payload": {
+ "media": {
+ "fileName": "report.txt",
+ "mimeType": "text/plain",
+ "byteCount": 23,
+ "sha256": "4a1a009b608d793671faf5f00a511fedf0778ac65d5af0aef87ac402251aeac4",
+ "width": null,
+ "height": null
+ }
+ },
+ "metadata": {
+ "title": {
+ "byteCount": 0,
+ "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "description": null,
+ "thumbnail": {
+ "fileName": "thumbnail.png",
+ "mimeType": "image/png",
+ "byteCount": 68,
+ "sha256": "7ac2abfce2be8b46dd9826d597d94edeefc1570b4a992622721b90a1850e3ee9",
+ "width": 1,
+ "height": 1
+ }
+ }
+}
+注意：空标题 "" 的摘要是空字节串的 SHA-256，而不是 null。没有建议，所以省略了 suggestions。
+7. 后台参考代码
+以下 Python 示例演示如何构造清单和 message，sig 的计算请按 5.5 节的规定实现：
+import base64
+import hashlib
+import json
+import secrets
+import time
+def digest(text):
+ data = text.encode("utf-8")
+ return {"byteCount": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+def optional_digest(text):
+ return None if text is None else digest(text)
+def media_descriptor(data, file_name, mime_type, width=None, height=None):
+ return {
+ "fileName": file_name,
+ "mimeType": mime_type,
+ "byteCount": len(data),
+ "sha256": hashlib.sha256(data).hexdigest(),
+ "width": width,
+ "height": height,
+ }
+def build_text_manifest(platform, caller_identity, text, title=None, description=None, suggestions=None):
+ manifest = {
+ "format": "workbuddy.share.v1",
+ "clientPlatform": platform, # "android" / "ios" / "harmonyos"
+ "type": "TEXT",
+ "callerIdentity": caller_identity, # 与开放平台登记、SDK 采集一致
+ "payload": digest(text),
+ "metadata": {"title": optional_digest(title), "description": optional_digest(description)},
+ }
+ kept = (suggestions or [])[:3] # 与 SDK 一致，只保留前三条原文
+ if kept:
+ manifest["suggestions"] = [digest(s) for s in kept]
+ return manifest
+def build_signature_payload(kid, manifest):
+ message = base64.b64encode(json.dumps(manifest, ensure_ascii=False, separators=(",", ":")).encode("utf-8")).decode("ascii")
+ nonce = secrets.token_hex(16) # 32 个字符
+ timestamp = str(int(time.time()))
+ sig = sign_by_platform_rule(kid, message, nonce, timestamp) # 按开放平台验签接口规定的 RS256 流程实现
+ return {"kid": kid, "message": message, "nonce": nonce, "timestamp": timestamp, "sig": sig}
+8. WorkBuddy 的校验规则
+ | | 检查项 | | 规则 | | 不通过时
+ | | kid | | 与 register 的 kid 完全一致 | | SDK 直接返回 FAILED / INVALID_SIGNATURE，不拉起 WorkBuddy
+ | | 字段完整性 | | 5 个字段都是非空字符串，没有多余字段 | | WorkBuddy 拒绝
+ | | 时间窗口 | | -30 ≤ now − timestamp ≤ 300 | | WorkBuddy 拒绝
+ | | 验签 | | 开放平台用 kid 对应的公钥验证 sig | | WorkBuddy 拒绝
+ | | 使用次数 | | 同一 appId + nonce 在开放平台最多验证成功 3 次 | | 超出后 WorkBuddy 拒绝
+ | | 本地去重 | | 同一设备上，同一 appId + nonce 只会被采用一次 | | 作为重复请求忽略
+ | | 终端身份 | | 登记信息、请求中的身份、清单中的身份三者一致 | | WorkBuddy 拒绝
+ | | 内容摘要 | | 实际收到的内容逐项匹配清单 | | WorkBuddy 拒绝
+WorkBuddy 每次收到请求只验签一次，不会自动重试；验签失败也不会改用无签名模式。
+9. 常见问题
+Q：SDK 返回了 HANDED_OFF，但 WorkBuddy 里没有内容？
+在 WorkBuddy 侧被拒绝了，结果不会回传。常见原因：签名过期（客户端缓存了签名包，或后台时钟偏差）；清单与实际内容不一致（图片被重新编码、文件名未传或与清单不同、标题用 null 代替了 ""、建议被截断后签名）；终端身份与登记不一致（Debug 和 Release 证书不同）；nonce 被重复使用。
+Q：同一内容想分享两次，能复用签名包吗？
+不能。每次分享都要重新生成 nonce 和签名包，复用的签名包会被当作重复请求忽略。
+Q：需要对 requestId 签名吗？
+不需要。requestId 是 SDK 每次调用生成的本地标识，不参与签名。
+Q：清单里需要包含 appId 吗？
+不需要。appId 由 SDK 与签名包一起提交给 WorkBuddy，后台签名时使用同一个 appId 即可。
+10. 安全建议
+私钥只保存在后台，并限制访问权限；客户端代码、配置和安装包中不能出现私钥。
+只在用户真正发起分享时签发签名包，签发前在后台完成业务鉴权。
+不要在日志中记录完整签名包。
+签名包属于短时授权凭据，在有效期内可能被重放，不要把它当作唯一的安全措施。
+SDK版本说明与资源下载
+基本信息
+ | | 端 | | SDK 名称 | | 版本 | | 运行环境 | | 接入文档
+ | | Android | | WorkBuddy 分享 SDK（Android） | | 0.1.0 | | Android 6.0（API 23）及以上；JDK 17；compileSdk 35 | | Android 接入指南和开发手册
+ | | iOS | | WorkBuddy 分享 SDK（iOS） | | 0.1.0 | | iOS 15.0 及以上 | | iOS 接入指南和开发手册
+ | | HarmonyOS | | WorkBuddy 分享 SDK（HarmonyOS） | | 0.1.0 | | HarmonyOS 6.0.0（API 20）及以上 | | 鸿蒙接入指南和开发手册
+SDK 介绍：一款为开发者开发运营的 APP 提供实现内容分享至 WorkBuddy 功能等相关能力的软件开发工具包。用户在 APP 内主动选择文本、链接、图片或文件后，SDK 将内容交给本机 WorkBuddy 客户端并预填至会话框，由用户确认后发送；内容仅在设备本地交接，不经网络传输。
+服务提供方：腾讯云计算（北京）有限责任公司
+个人信息处理规则：《WorkBuddy 分享 SDK 个人信息保护规则》
+合规使用说明：《WorkBuddy 分享 SDK 合规使用指南》
+资源下载
+v0.1.0 开发工具包与示例工程：
+ | | 端 | | SDK 开发工具包 | | 示例工程
+ | | Android | | WorkBuddyOpenSDK-Android-0.1.0.zip（本地 Maven 仓库：AAR、sources JAR、POM）下载 | | WorkBuddyOpenDemo-Android-0.1.0.zip 下载
+ | | iOS | | WorkBuddyOpenSDK-0.1.0.zip（XCFramework 静态库，支持 SPM 与 CocoaPods）下载 | | WorkBuddyOpenDemo-ios.zip（含 SPM 与 CocoaPods 两个工程）下载
+ | | HarmonyOS | | workbuddy-open-sdk-0.1.0.har（Release 模式编译的纯 ArkTS 实现）下载 | | workbuddy-open-sdk-demo-0.1.0.zip 下载
+各版本信息
+Android
+ | | 版本 | | 更新内容
+ | | v0.1.0 | | 首发版本；支持文本、链接、图片、文件四类内容分享；注册时校验包名与签名证书指纹；支持安装检测与获取官网地址；支持签名参数透传；返回分享状态与错误码。
+iOS
+ | | 版本 | | 更新内容
+ | | v0.1.0 | | 首发版本；支持文本、链接、图片、文件四类内容分享；注册时校验 Bundle ID；支持安装检测与 App Store 跳转；支持签名参数透传；返回分享状态与错误码；提供隐私清单。
+HarmonyOS
+ | | 版本 | | 更新内容
+ | | v0.1.0 | | 首发版本；支持文本、链接、图片、文件四类内容分享；注册时校验 BundleName、appIdentifier 与证书指纹；支持安装检测与应用市场跳转；支持签名参数透传；返回分享状态与错误码。
+结果与错误码
+ShareResult
+WorkBuddyOpen.share 返回 ShareResult，三端字段一致：
+ | | 字段 | | 类型 | | 说明
+ | | requestId | | String | | SDK 为本次调用生成的 UUID，只在你的应用内用于关联日志，不是服务端 ID
+ | | status | | ShareStatus | | 本次调用的状态
+ | | errorCode | | ShareErrorCode? | | 仅 status 为 FAILED 时有值
+三端枚举的原值相同。Swift 使用小驼峰写法（如 .handedOff、.notRegistered），rawValue 与下表一致。
+ShareStatus
+ | | 值 | | 含义
+ | | HANDED_OFF | | 系统已接受拉起 WorkBuddy，内容已交出。不代表验签通过、内容已进入输入框或用户已发送
+ | | FAILED | | 本次没有交出内容，原因见 errorCode
+ | | CANCELLED | | 预留状态，当前内置 NativeShareTransport 不会返回。调用被取消时，Android 抛出 CancellationException，iOS 抛出 CancellationError；HarmonyOS 没有取消入口
+ShareErrorCode
+ | | 错误码 | | 含义 | | 常见原因 | | 处理建议
+ | | NOT_REGISTERED | | 未注册 | | 调用 share 前没有成功调用 register | | 在应用启动时注册
+ | | NOT_IMPLEMENTED | | 未启用分享通道 | | register 时没有传入 NativeShareTransport | | 注册时显式传入 NativeShareTransport；注册后无法更改，需重启进程
+ | | INVALID_REQUEST | | 请求参数无效 | | 文本为空或只有空白；URL 不合法；文件名或 MIME 格式错误；媒体为空；直接使用了 ShareRequest 基类；鸿蒙文件 URI 不是 file:// 开头 | | 按格式要求修正参数
+ | | INVALID_SIGNATURE | | 签名包与注册信息不符 | | signature.kid 与 register 的 kid 不一致，或签名字段格式不符合封装要求 | | 核对 kid。这不是验签结果，SDK 不做密码学校验
+ | | PAYLOAD_TOO_LARGE | | 超出大小限制 | | 文本、链接、标题、描述、媒体超限；图片尺寸超限；整体封装超过预算 | | 压缩内容或改为文件分享
+ | | UNSUPPORTED_MEDIA_TYPE | | 媒体格式不支持 | | 图片或缩略图不是 PNG / JPEG，或无法读取尺寸 | | 使用 PNG / JPEG 原始数据；其他格式请用 FileShareRequest
+ | | RESOURCE_UNAVAILABLE | | 媒体不可读 | | 文件不存在、无读取权限或 URI 已失效；鸿蒙 register 未传 cacheDirectory；临时副本创建失败或已被回收 | | 确认读取权限；鸿蒙注册时传入 context.cacheDir
+ | | UNAVAILABLE | | 无法确认分享能力 | | iOS：LSApplicationQueriesSchemes 未声明 workbuddy-opensdk。Android：WorkBuddy 未安装、不可见、未声明协议，或版本号无法解析。HarmonyOS：querySchemes 未声明 workbuddy-opensdk，或系统查询异常 | | 检查查询白名单；Android 检查是否移除了 SDK 合并的 ；引导安装 WorkBuddy
+ | | UNSUPPORTED_CAPABILITY | | WorkBuddy 不支持本次分享 | | iOS / HarmonyOS：未检出 workbuddy-opensdk 入口（未安装或版本过旧）。Android：WorkBuddy versionName 低于 1.0.0。也可能是使用了自定义的 ShareRequest 子类 | | 引导用户安装或升级 WorkBuddy（iOS / 鸿蒙可用 openAppStore）
+ | | TRANSPORT_FAILURE | | 拉起 WorkBuddy 失败 | | 系统拒绝打开（iOS open 返回 false、鸿蒙 startAbility 失败）；Android 权限异常或 Intent 过大；transport 返回的 requestId 与本次不一致 | | 确认应用在前台，稍后重试
+注册异常
+register 失败时同步抛出异常，不会返回 ShareResult。注册异常与分享错误码相互独立。
+ | | 情况 | | iOS（ShareInitializationError） | | Android | | HarmonyOS
+ | | 重复注册 | | .alreadyRegistered | | ShareInitializationException，code == ALREADY_REGISTERED（继承自 IllegalStateException） | | ShareInitializationError，code === ALREADY_REGISTERED
+ | | appId 格式无效 | | .invalidAppId | | IllegalArgumentException("Invalid appId") | | Error('Invalid appId')
+ | | kid 格式无效 | | .invalidKid | | IllegalArgumentException("Invalid kid") | | Error('Invalid kid')
+ | | 无法读取寄生身份 | | .unavailableBundleId（无法读取 Bundle ID） | | IllegalStateException（无法读取签名证书） | | 系统接口抛出的异常
+ | | 寄生身份格式无效 | | .invalidIdentity | | IllegalArgumentException（包名或指纹格式无效） | | Error('Invalid caller identity')
+ | | 缓存目录无效 | | — | | — | | Error('Invalid cache directory')（不是绝对路径）
+重复注册时 SDK 优先抛出“重复注册”异常，不会再校验第二次传入的参数。首次配置保持不变。
+安装检测结果 AppInstallationStatus
+ | | 值 | | 含义
+ | | DETECTED | | 检测到 WorkBuddy 的稳定入口（Android 为包可见，iOS / 鸿蒙为 workbuddy:// 可打开）。不代表支持分享、已登录或内容会送达
+ | | NOT_DETECTED | | 未检测到。不能据此断定一定未安装，系统可见性限制也会导致这个结果
+ | | UNKNOWN | | 无法查询，例如 iOS / 鸿蒙未声明 workbuddy 查询白名单，或系统查询失败
+未到达 WorkBuddy 的排查
+share 返回 HANDED_OFF，但 WorkBuddy 中没有出现内容时，说明在 WorkBuddy 侧被拒绝了，这个结果不会回传给你的应用。请逐项检查：
+登录状态：WorkBuddy 未登录时会暂存请求，等待用户登录。请求的有效期约 5 分钟：无签名请求从 WorkBuddy 收到时算起，有签名请求从签名的 timestamp 算起，超时后丢弃。
+appId：是否为已审核通过的应用。
+终端登记信息：
+Android：包名、签名证书 SHA-256 指纹是否与实际安装包一致。Debug 和 Release 证书不同，应用商店重新签名后指纹也会变化。
+iOS：正式 Bundle ID 是否已登记。
+HarmonyOS：bundleName、appIdentifier 是否与当前签名一致；使用签名时还要核对证书指纹。
+签名（如有）：参见 OpenSDK 签名开发手册。
+文本没有填入：WorkBuddy 只在前台输入框为空时填入文本，已有草稿时不会覆盖。
+文件没有出现：文件名缺少扩展名或类型不受支持时，可能被 WorkBuddy 的文件类型过滤拒绝；附件超过 20 MiB 时可能无法插入。
+大文件：
+iOS：分享后 WorkBuddy 读取前，剪贴板被改写；
+Android / HarmonyOS：短时间内分享了超过 4 个媒体请求，较早的副本已被回收。
+重复分享：同一个签名包（同一 nonce）或同一个 requestId 的重复事件，会被当作重复请求忽略。
+WorkBuddy分享SDK合规使用指南
+为帮助使用 WorkBuddy 分享 SDK（以下简称「本 SDK」）的开发运营者（以下简称「您」）在符合个人信息保护相关法律法规、政策及标准的规定下合规接入、使用本 SDK，WorkBuddy 开放平台（以下简称「我们」）特制定本指南，便于您在使用本 SDK 的过程中符合相应的合规要求。请您在接入、使用本 SDK 前，充分阅读和了解本指南内容。
+一、接入/升级至满足监管新规的最新 SDK 版本
+我们高度重视 SDK 的功能优化、个人信息安全和保护，将适时升级迭代 SDK 版本以提升产品的安全性和稳定性，确保符合相关法律法规、监管及标准的最新合规要求。强烈建议您升级使用最新版本 SDK，以便保障您正常使用 SDK 最新功能、避免因您更新不及时产生的不利影响（例如 APP 被通报或下架等）。
+SDK 更新后，我们会及时通过官网公告通知、站内信、邮件或其他适当的方式提醒您更新的内容，以便您及时了解 SDK 最新版本信息。同时，您可以访问 WorkBuddy 开放平台（https://open.workbuddy.cn/）获取 SDK 最新版本。
+二、APP 隐私政策中应披露第三方 SDK 相关情况
+请您确保您开发或运营的 APP 配备了符合监管要求的《隐私政策》文本，并明确告知终端用户您的 APP 集成了第三方 SDK 服务。您应在《隐私政策》中添加关于本 SDK 收集使用个人信息的目的、方式和范围等内容，并显示本 SDK 的开发运营者名称及隐私政策链接。您应在 APP 登录注册页面及 APP 首次运行时，通过弹窗、文本链接及附件等简洁明显且易于访问的方式，以清晰易懂的语言告知用户《隐私政策》，由用户在充分知情的前提下作出自愿明确的意思表示。
+我们提供以下告知文案示例供您参考，您可以通过文字或表格方式向用户告知。请您理解 SDK 不同版本提供的功能服务及所需的字段信息可能会因开发者的选择或配置不同而存在差异，因此请您参考 SDK 隐私政策及您实际接入使用的 SDK 运行情况向用户进行充分告知并获得用户的同意。
+Android 参考示例
+第三方 SDK 名称：WorkBuddy 分享 SDK
+第三方 SDK 提供方的公司名称：腾讯云计算（北京）有限责任公司
+使用目的及功能场景：WorkBuddy Open SDK 是一款为开发者开发运营的 APP 提供实现内容分享至 WorkBuddy 功能等相关能力的软件开发工具包
+处理的个人信息类型：应用包名、应用签名证书指纹、用户主动选择分享的内容（文本、链接、图片、文件及其文件名、类型、大小、校验值）、分享元数据（标题、描述、缩略图，可选）、签名信息（由开发者服务端生成）
+实现 SDK 产品功能所需的权限：无
+第三方 SDK 隐私政策链接：WorkBuddy 官网（https://open.workbuddy.cn/）公示的隐私政策
+第三方 SDK 官网链接（可选披露）：https://open.workbuddy.cn/
+处理方式（可选披露）：设备本地处理，应用间安全交接，不上传服务器
+iOS 参考示例
+第三方 SDK 名称：WorkBuddy 分享 SDK
+第三方 SDK 提供方的公司名称：腾讯云计算（北京）有限责任公司
+使用目的及功能场景：WorkBuddy分享SDK 是一款为开发者开发运营的 APP 提供实现内容分享至 WorkBuddy 功能等相关能力的软件开发工具包
+处理的个人信息类型：应用 Bundle ID、用户主动选择分享的内容（文本、链接、图片、文件及其文件名、类型、大小、校验值）、分享元数据（标题、描述、缩略图，可选）、签名信息（由开发者服务端生成）
+实现 SDK 产品功能所需的权限：调用剪切板权限，实现第三方应用与 WorkBuddy 之间的数据传输
+第三方 SDK 隐私政策链接：WorkBuddy 官网（https://open.workbuddy.cn/）公示的隐私政策
+第三方 SDK 官网链接（可选披露）：https://open.workbuddy.cn/
+处理方式（可选披露）：设备本地处理，应用间安全交接，不上传服务器
+HarmonyOS 参考示例
+第三方 SDK 名称：WorkBuddy 分享 SDK
+第三方 SDK 提供方的公司名称：腾讯云计算（北京）有限责任公司
+使用目的及功能场景：WorkBuddy分享SDK 是一款为开发者开发运营的 APP 提供实现内容分享至 WorkBuddy 功能等相关能力的软件开发工具包
+处理的个人信息类型：应用 Bundle Name、应用标识（appIdentifier）、应用签名证书指纹、用户主动选择分享的内容与元数据、签名信息（由开发者服务端生成）
+实现 SDK 产品功能所需的权限：无
+第三方 SDK 隐私政策链接：WorkBuddy 官网（https://open.workbuddy.cn/）公示的隐私政策
+第三方 SDK 官网链接（可选披露）：https://open.workbuddy.cn/
+处理方式（可选披露）：设备本地处理，应用间安全交接，不上传服务器
+三、获得用户同意后再初始化 SDK
+为满足法律法规及监管要求，您应确保在获得用户的同意后再初始化 SDK，并在用户触发 SDK 具体功能服务后通过配置 SDK 的相关参数完成发送请求的调用，此时 SDK 才会按照您设置的配置方式采集功能所需的个人信息或申请功能所需的权限。为了避免您在获取用户同意前，提前启动 SDK 收集使用用户个人信息，SDK 提供了延迟 SDK 初始化调用的 API 接口、合规初始化技术配置方案，点击此处查看详细操作指引。
+Android 接入指南和开发手册
+iOS 接入指南和开发手册
+鸿蒙接入指南和开发手册
+确保在用户阅读 APP 隐私政策并取得用户授权之后，按 APP 功能需要在合适时机调用 register 接口初始化 SDK。反之，如果用户不同意《隐私政策》授权，则不能调用初始化接口。该接口仅进行初始化，不会获取个人信息。
+请勿在用户同意隐私政策之前动态申请涉及用户个人信息的敏感设备权限；请勿在用户同意隐私政策前私自采集和上报个人信息（尤其注意 Android_ID、OAID、IMEI、MAC 地址、硬件序列号、应用安装列表等用户信息）。请勿在 APP 处于未激活状态时（例如 APP 在后台运行），请求 SDK 相关服务。
+四、可选信息配置开关
+1、配置可选权限
+请您注意，本 SDK 仅在 iOS 系统分享内容时调用剪切板权限，用于第三方应用与 WorkBuddy 之间的信息传输，不申请其他系统权限。点击此处查看详细操作指引。
+ | | 操作系统 | | 权限名称 | | 使用目的 | | 调用时机
+ | | iOS | | 剪切板权限 | | 在 iOS 系统中实现第三方应用与 WorkBuddy 之间的信息传输，在剪贴板中写入、读取相关信息 | | 用户主动触发分享、拉起 WorkBuddy 时
+2、配置可选个人信息
+请您注意，本 SDK 不强制获取可选参数，即使没有获取可选参数，SDK 提供的基本功能也能正常运行。本 SDK 涉及的可选个人信息为分享元数据（标题、描述、缩略图）与签名信息：分享内容与元数据均由用户在您的应用内主动选择后传入；不传入 metadata 时 SDK 不处理标题、描述与缩略图；不传入 signature 时 SDK 不处理签名信息；不调用 checkAppInstallation 时 SDK 不查询 WorkBuddy 安装状态。点击此处查看详细操作指引。
+3、配置可按照不同频次、精度收集个人信息
+（1）SDK 的数据采集仅在 APP 调用、最终用户触发相关功能时触发，不涉及定时逻辑等频次控制选项。
+（2）本 SDK 不涉及定位相关功能，不申请精确地理位置权限或粗略地理位置权限。
+4、指导建议
+请您重点关注，在 APP 安装、运行和使用相关功能时，您应遵从国家相关法律法规、监管政策及标准的要求，收集用户个人信息或申请敏感权限不得存在以下违规行为：
+（1）未经用户同意不得收集任何个人信息。
+（2）非服务所必需或无合理应用场景下，用户拒绝相关授权申请后，应用不得自动退出或关闭。
+（3）在用户明确拒绝权限申请后，APP 不应向用户频繁弹窗或反复申请开启与当前服务场景无关的权限、影响用户正常使用，建议掌握合适时机申请敏感权限，不得影响其他功能可用。
+（4）不得未明确告知用户索取权限的目的和用途。
+（5）APP 首次打开或运行中，未见使用权限对应的相关功能或服务时，不应提前向用户弹窗申请开启敏感权限。
+（6）不得超出业务功能实际需要过度收集个人信息。
+五、SDK 扩展业务功能配置方式
+本 SDK 提供以下接口配置，建议您根据实际需求配置使用。
+1、自启动声明
+本 SDK 不具备自启动或关联启动能力，不在开发者应用未打开时启动任何进程，不涉及自启动声明。
+2、启动其他应用声明
+（1）当您在应用上使用本 SDK 的分享能力时，SDK 会在用户主动触发分享或点击「前往安装」时启动 WorkBuddy 客户端或打开系统应用商店页。您需要在《隐私政策》中向终端用户告知、征得终端用户同意，并向终端用户提供关闭该功能的设置方式。
+（2）我们已向您提供 share、openAppStore 接口以及移除该能力的方式：不调用上述接口，或仅在分享入口被点击时调用，即可关闭启动其他应用的能力。点击此处查看详细操作指引。
+三端需在寄生工程中声明 WorkBuddy 的可见性与跳转 scheme，该配置不属于系统权限，不触发权限弹窗。能力标识可能随新增能力扩展，具体以最新开发手册为准。
+ | | 端 | | 配置项 | | 用途
+ | | Android | | AAR 合并的 声明 com.tencent.workbuddy.app；只读 FileProvider | | 判断 WorkBuddy 是否可见、向 WorkBuddy 授予单次只读文件访问权限。不需要存储权限，不需要 QUERY_ALL_PACKAGES
+ | | iOS | | Info.plist 的 LSApplicationQueriesSchemes 声明 workbuddy、workbuddy-opensdk | | 判断 WorkBuddy 是否安装、唤起 WorkBuddy 完成分享
+ | | HarmonyOS | | querySchemes 声明 workbuddy | | 判断 WorkBuddy 是否安装、唤起 WorkBuddy 完成分享
+安装检测说明：checkAppInstallation 仅查询当前用户可见的 WorkBuddy 客户端安装状态，不读取版本、协议与使用记录，不缓存结果；返回 NOT_DETECTED 可能源于系统可见性限制，不能据此确认未安装。安装检测结果不代表分享能力可用，也不代表内容已送达。
+分享能力校验：调用 share 前，SDK 会校验 WorkBuddy 客户端是否具备分享能力。Android 端解析 WorkBuddy 注册的分享能力标识（scheme）接收组件并校验协议版本，再读取客户端版本号与最低支持版本比较；iOS 与 HarmonyOS 端通过检测该分享能力标识是否可打开判断能力。不具备时返回不支持或不可用。能力标识会随新增能力调整，具体以最新开发手册为准。
+六、联系方式
+如果您需要我们协助来实现您最终用户的其他个人信息主体权利请求，您可以通过「联系方式」来申请协助。我们设立了专门的个人信息保护团队和个人信息保护负责人，如果您和/或终端用户对本规则或个人信息保护相关事宜有任何疑问或投诉、建议时，可以通过以下方式与我们联系：
+(i)通过 腾讯客服（https://kf.qq.com/）与我们联系；
+(ii)将问题发送至Dataprivacy@tencent.com；
+(iii)邮寄信件至：中国广东省深圳市南山区海天二路 33 号腾讯滨海大厦 数据隐私保护部（收）邮编：518054。
+我们将尽快审核所涉问题，并在 15 个工作日或法律法规规定的期限内予以反馈。
+七、注意事项
+1、您接入本 SDK 前的合规自查
+为确保您就本 SDK 的使用获得终端用户的授权，且遵守个人信息保护要求和合规流程，我们建议您在接入本 SDK 前进行合规自查。
+1）请仔细阅读并按本指南提示，对您 APP 的《隐私政策》进行合规自查，确认已披露 SDK 名称、提供方、目的、信息类型与隐私政策链接。
+2）请务必做延迟初始化配置，确保获得用户同意后再调用 register，未在应用启动阶段提前注册或分享。
+3）仅在用户主动触发分享时调用 share，未在后台、定时任务或未激活状态下调用。
+4）已按第四条完成三端可见性与跳转声明配置，未额外申请与本 SDK 无关的权限。
+5）当本 SDK 基于最新的法律法规或监管要求更新后，请在收到版本更新通知时及时升级至最新版本。
+6）遵守其他国家相关法律法规、监管政策及标准的要求。
+2、本 SDK 对您的合规审查
+您应遵守个人信息保护相关的法律法规、监管政策及标准，并确保合规使用本 SDK 服务。为确保您切实获得终端用户的授权，且已满足个人信息保护相关合规要求，我们可能视具体情况，在双方订立协议、开展合作前或合作过程中，对您进行必要的个人信息保护合规审查。在该等合规审查过程中，您应当提供必要的配合，包括但不限于：
+1）要求您提供所共享的个人信息的合法来源证明及相关文件；
+2）查阅您官网及其他公开渠道可获取的隐私政策文本；
+3）试用您的 APP 以审查同意授权告知机制及其他合规机制。
+如我们发现存在不合规情形，您可能会被要求增加或补充相关合规措施；如未按时增加或补充，我们有权拒绝您使用本 SDK。请您知悉，该等合规审查仅属于我们内部必要的合规程序，不构成任何形式的承诺与保证，不具有法律效力。
+3、以下合规文件供开发者参考
+（1）《中华人民共和国个人信息保护法》
+（2）《工业和信息化部关于进一步提升移动互联网应用服务能力的通知》
+（3）《工业和信息化部关于开展信息通信服务感知提升行动的通知》
+（4）《工业和信息化部关于开展纵深推进 APP 侵害用户权益专项整治行动的通知》
+（5）《工业和信息化部关于开展 APP 侵害用户权益专项整治工作的通知》
+（6）《App 违法违规收集使用个人信息行为认定方法》
+（7）《网络安全标准实践指南—移动互联网应用程序（App）收集使用个人信息自评估指南》
+（8）《常见类型移动互联网应用程序必要个人信息范围规定》
+（9）《GB/T 35273-2020 信息安全技术 个人信息安全规范》
+（10）《网络安全标准实践指南—移动互联网应用程序（App）使用软件开发工具包（SDK）安全指引》
+（11）《网络安全标准实践指南—移动互联网应用程序（App）系统权限申请使用指南》
+WorkBuddy分享SDK个人信息保护规则
+更新日期：2026-10-31
+生效日期：2026-10-31
+引言
+WorkBuddy 分享 SDK（以下简称“SDK 产品”）由腾讯云计算（北京）有限责任公司（以下简称“我们”）开发，公司注册地为北京市。
+《WorkBuddy 分享 SDK 个人信息保护规则》（以下简称“本规则”）主要向开发者及其终端用户（“终端用户”）告知，为了实现 SDK 产品的相关功能，SDK 产品需收集、使用和处理终端用户个人信息的情况。
+请开发者及终端用户认真阅读本规则。如您是开发者，请您确认充分了解并同意本规则后再集成 SDK 产品，如果您不同意本规则及按照本规则履行对应的用户个人信息保护义务，应立即停止接入及使用 SDK 产品。
+特别说明：
+如您是开发者，您应当：
+１.遵守法律、法规收集、使用和处理终端用户的个人信息，包括但不限于制定和公布有关个人信息保护的隐私政策等；
+２.告知终端用户 SDK 产品收集、使用和处理终端用户个人信息的情况，并依法征得终端用户同意，在征得终端用户同意后初始化 SDK 产品；
+３.在征得终端用户的同意前、以及在用户触发相应功能场景前，除非法律法规另有规定，不应收集任何终端用户的个人信息；
+4.应按您的应用的具体功能场景，在用户触发具体功能场景时调用 SDK 的相应功能、调用相应权限或处理终端用户的个人信息，未到具体功能场景时不应调用相应的 SDK 功能、调用相应权限或处理终端用户的个人信息；
+5.向终端用户提供易于操作且满足法律法规要求的用户权利实现机制，并告知终端用户如何查阅、复制、修改、删除个人信息，撤回同意，以及限制个人信息处理、转移个人信息、获取个人信息副本和注销账号；
+6.遵守本规则的要求，并详细阅读《SDK 合规使用指南》查看详细操作指引。
+如开发者和终端用户对本规则内容有任何疑问或建议，可随时通过本规则第八条提供的方式与我们联系。
+一、我们收集的信息及我们如何使用信息
+(一) 为实现 SDK 产品功能所需收集的个人信息
+为实现 SDK 产品的基本业务功能所必须，我们将向终端用户或开发者收集终端用户在使用与 SDK 产品相关的功能时产生的如下个人信息。SDK 同时提供可选的扩展业务功能（安装检测、启动其他应用），开发者可按需调用，配置方式见《SDK 合规使用指南》。如后续提供其他扩展业务功能，将通过本隐私政策进行说明并通过《SDK 合规使用指南》为开发者提供扩展功能的配置方式和示例。
+ | | 个人信息类型 | | 使用目的及功能场景 | | 处理方式
+ | | 应用身份信息：应用包名（Android）、Bundle ID（iOS）、Bundle Name 与应用标识 appIdentifier（HarmonyOS），以及应用签名证书的 SHA-256 指纹（必选，基本业务功能） | | 在开发者调用 register 时确认调用方身份，用于与服务端登记的分享应用信息比对，防止其他应用冒用 | | 设备本地处理，应用间安全交接，不上传服务器
+ | | 分享内容：用户主动选择的文本、链接 URL、图片、文件，含文件名、MIME 类型、字节数、SHA-256 校验值（必选，基本业务功能） | | 将用户选择的内容交付至 WorkBuddy 客户端，预填到会话框 | | 设备本地处理，应用间安全交接，不上传服务器
+ | | 分享元数据：标题、描述、缩略图（可选，基本业务功能） | | 在 WorkBuddy 会话框中展示分享内容的标题与预览 | | 设备本地处理，应用间安全交接，不上传服务器
+ | | 签名信息：密钥标识 kid、消息摘要 message、随机数 nonce、时间戳 timestamp、签名值 sig（可选，基本业务功能） | | 供 WorkBuddy 客户端校验本次分享请求的来源与完整性 | | 设备本地处理，应用间安全交接，不上传服务器
+ | | 请求标识 requestId（必选，基本业务功能） | | 关联本次分享请求与返回结果，便于定位失败原因 | | 设备本地处理，应用间安全交接，不上传服务器
+ | | WorkBuddy 客户端安装状态：是否安装（可选，扩展业务功能） | | 判断能否完成分享；安装检测结果不代表分享能力可用，也不代表内容已送达 | | 设备本地处理，应用间安全交接，不上传服务器
+ | | WorkBuddy 客户端分享能力标识是否可用，Android 端同时读取客户端版本号（必选，基本业务功能） | | 判断客户端是否具备分享能力、版本是否满足最低要求，不满足时返回不支持 | | 设备本地处理，应用间安全交接，不上传服务器
+本 SDK 不处理敏感个人信息。
+本 SDK 涉及的可选个人信息为分享元数据（标题、描述、缩略图）与签名信息：开发者不传入 metadata 时，SDK 不处理标题、描述与缩略图；不传入 signature 时，SDK 不处理签名信息。可选的扩展业务功能为安装检测与启动其他应用：开发者不调用 checkAppInstallation 时，SDK 不查询 WorkBuddy 客户端安装状态；不调用 share、openAppStore 时，SDK 不启动其他应用。具体配置方式见《SDK 合规使用指南》。
+如用户使用 iOS 系统，为了在 iOS 系统中实现前述功能所涉及的第三方应用与 WorkBuddy 之间的信息传输，我们需调用 iOS 的剪切板权限，并在剪贴板中写入、读取上述相关信息。除此之外，本 SDK 不申请其他系统权限。
+(二) 根据法律法规的规定，以下是征得用户同意的例外情形：
+１.为订立、履行与终端用户的合同所必需；
+２.为履行我们的法定义务所必需；
+３.为应对突发公共卫生事件，或者紧急情况下为保护终端用户的生命健康和财产安全所必需；
+４.为公共利益实施新闻报道、舆论监督等行为，在合理的范围内处理终端用户的个人信息；
+５.依照本法规定在合理的范围内处理终端用户自行公开或者其他已经合法公开的个人信息；
+６.法律行政法规规定的其他情形。
+特别提示：如我们收集的信息无法单独或结合其他信息识别到终端用户的个人身份，其不属于法律意义上的个人信息。
+二、第三方数据处理及信息的公开披露
+我们不会与我们的关联公司、合作伙伴及第三方共享（“接收方”）终端用户的个人信息。
+我们不会将终端用户的个人信息转移给其他公司、组织和个人，但以下情况除外：
+1.事先告知终端用户转移个人信息的种类、目的、方式和范围，并征得终端用户的单独同意；
+2.如涉及合并、分立、解散、被宣告破产等原因需要转移个人信息的，我们会向终端用户告知接收方的名称或者姓名和联系方式，并要求接收方继续履行个人信息处理者的义务。接收方变更原先的处理目的、处理方式的，我们会要求接收方重新取得终端用户的同意。
+我们不会公开披露终端用户的个人信息，但以下情况除外：
+1.告知终端用户公开披露的个人信息的种类、目的、方式和范围并征得终端用户的单独同意后；
+2.在法律法规、法律程序、诉讼或政府主管部门强制要求的情况下。
+三、终端用户如何管理自己的信息
+我们非常重视终端用户对其个人信息管理的权利，并竭力帮助终端用户管理个人信息，包括个人信息查阅、复制、删除、注销账号以及设置隐私功能等，以保障终端用户的权利。
+如您是开发者，您应当为终端用户提供实现查阅、复制、修改、删除个人信息、撤回同意和注销账号的方式。
+开发者可以通过本规则第八条提供的方式联系我们，以便开发者帮助终端用户管理自己的信息。
+如您是终端用户，由于我们与您无直接的交互对话界面，您可以直接联系开发者管理您的个人信息，也可通过本规则第八条提供的方式与我们联系。请您理解，特定的业务功能或服务需要您提供服务所需的信息才能得以完成，当您撤回同意后，我们无法继续为您提供对应的功能或服务，也不再处理您相应的个人信息。您撤回同意的决定，不会影响我们此前基于您的授权而开展的个人信息处理。
+四、信息的存储
+(一) 存储信息的地点
+我们遵守法律法规的规定，将在中华人民共和国境内收集和产生的个人信息存储在境内。
+(二) 存储信息的期限
+一般而言，我们仅在为实现目的所必需的最短时间内保留终端用户的个人信息，但下列情况除外：
+·为遵守适用的法律法规等有关规定；
+·为遵守法院判决、裁定或其他法律程序的规定；
+·为遵守相关政府机关执法的要求。
+五、信息安全
+我们为终端用户的个人信息提供相应的安全保障，以防止信息的丢失、不当使用、未经授权访问或披露。
+我们严格遵守法律法规保护终端用户的个人信息。
+我们将在合理的安全水平内使用各种安全保护措施以保障信息的安全。例如，我们使用加密技术、匿名化处理等手段来保护终端用户的个人信息。
+我们建立严谨的管理制度、流程和组织确保信息安全。例如，我们严格限制访问信息的人员范围，要求他们遵守保密义务，并进行审查。
+若发生个人信息泄露等安全事件，我们会启动应急预案，阻止安全事件扩大，并以推送通知、公告等形式告知开发者。
+六、未成年人保护
+本 SDK 产品主要面向成年人。
+若您是开发者，如果终端用户是未满 14 周岁的未成年人（“儿童”），您应当向儿童的父母或其他监护人告知本规则，并在征得儿童的父母或其他监护人同意的前提下处理儿童个人信息。如果我们发现开发者未征得儿童监护人同意向我们提供儿童个人信息的，我们将会采取措施尽快删除。
+若您是儿童监护人，当您对所监护儿童个人信息保护有相关疑问或权利请求时，您可以联系开发者，或通过本规则第八条提供的方式与我们联系。
+七、变更
+我们会适时修订本规则的内容。
+如本规则的修订会导致终端用户在本规则项下权利的实质减损，我们将在变更生效前，通过网站公告等方式进行告知。如您是开发者，当更新后的本规则对处理终端用户的个人信息情况有变动的，您应当适时更新隐私政策，并以弹框形式通知终端用户并且征得其同意，如果终端用户不同意接受本规则，请停止集成 SDK 产品。
+八、联系我们
+我们设立了专门的个人信息保护团队和个人信息保护负责人，如果开发者和/或终端用户对本规则或个人信息保护相关事宜有任何疑问或投诉、建议时，可以通过以下方式与我们联系：
+(i)通过 https://kf.qq.com/ 与我们联系；
+(ii)将问题发送至 Dataprivacy@tencent.com；
+(iii)邮寄信件至：中国广东省深圳市南山区海天二路 33 号腾讯滨海大厦 数据隐私保护部（收）邮编：518054。
+我们将尽快审核所涉问题，并在 15 个工作日或法律法规规定的期限内予以反馈。
