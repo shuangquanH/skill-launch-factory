@@ -165,6 +165,7 @@ for p in glob.glob('<团队目录>/avatars/*'):
 - [ ] **无画廊/发布功能残留（实测驳回项）**：产物内不得出现图库/画廊发布动作、上传入口或外链仓库，Grep 扫描 `publish.mjs`、`publish.md`、`publish.*`、`release`、`delivery-publisher`、`画廊`、`图库`、`gallery`、`上传到`、`推送到`、`代为发布`、`自动上传`、`API/CLI`、`iso-figure-forge-gallery`；风险手册中作为「禁止性描述」出现的（如「不得推送到第三方」）可豁免，其余命中即 FAIL。
 - [ ] **随包文档角色名一致性（实测驳回项，见清单 B13）**：Grep 扫描 `合规审查员|项目架构师|改名工程师|依赖工程师|打包工程师|交付发布师`，所有随包 .md 零命中。工厂通用 `risk-playbook.md` 复制进产物前须把工厂专属角色名改为通用表述（「负责审查的成员」「负责实现的成员」等）；平台会交叉校验文档角色名是否在 `members` 中，不在即报「缺少必需资源：团队成员<角色名>（<文件>引用）」。通用角色「主理人」允许保留
 - [ ] 无违规字样：Grep 扫描 `官方|认证|VIP|第一|独家|保证|测试|test|demo|Demo|TEST`，确认无命中（引用知识库说明性文字除外，需在报告中注明）；敏感词命中后按 `spec-checklist.md` A7 用 `\b(test|demo)\b` 单词边界复核，`latest`/`contest` 等子串不算命中，中文序号「第一条」可豁免但须写明理由
+- [ ] **中文化检查（spec-checklist F 节，两种产物形态均执行）**：F1 说明性文本须中文（README.md、`agents/*.md`、`references/*.md`、`skills/*/SKILL.md` 正文（frontmatter 除外）、`risk-playbook.md`、`版本说明.md`）；F2 代码注释须中文（.py/.js/.mjs/.ts/.sh 的 `#`、`//`、`/* */`，豁免 shebang、编码声明、eslint 指令、纯标识符注释）；F3 保留英文边界（LICENSE 原文、`plugin.json` 的 `description` 与所有 `en` 字段、SKILL.md frontmatter 的 `display_name_en`/`description_en`、变量/命令/路径/API/单位等技术标识符），不得过度中文化。在工厂包根目录执行 `python checks/localization_check.py <团队目录>`（脚本位于工厂包 `checks/` 目录，**不进入产物包**，不得复制进产物），贴出实际输出，全部 PASS 才算通过。
 
 校验指令：
 
@@ -174,6 +175,8 @@ grep -rEn 'sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}
 grep -rEni "gh auth|gh api|GitHub CLI|auth login|setup-git|登录|授权|获取.?token" <团队目录> --include='*.md' --include='*.json' --include='*.ts' --include='*.js' --include='*.py' || echo "[PASS] 未发现鉴权引导"
 grep -rEni "publish\..*|release|delivery-publisher|画廊|图库|gallery|上传到|推送到|代为发布|自动上传|API/CLI" <团队目录> --include='*.md' --include='*.json' || echo "[PASS] 未发现发布功能残留"
 grep -rEni "官方|认证|VIP|第一|独家|保证|测试|test|demo" <团队目录> --include='*.md' --include='*.json' || echo "[PASS] 未发现违规字样"
+# F 节中文化检查：脚本位于工厂包 checks/ 目录，不进入产物包
+python checks/localization_check.py <团队目录>
 ```
 
 > 【实测教训】`iso-figure-forge` 首次上架被驳回，原因就是 `publish.mjs` 中的 `let git use your GitHub CLI login` / `gh auth login` 与 `publish.md` 中的 `gh api user --jq .login` 被判为「未声明鉴权」。硬编码凭证扫描当时为零命中却仍被驳回——因为审核针对的是**自然语言引导**，不是凭证字符串。因此上述两项必须与凭证扫描并列执行，不可省略。

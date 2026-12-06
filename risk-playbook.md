@@ -246,6 +246,15 @@ grep -rEnE '合规审查员|项目架构师|改名工程师|依赖工程师|打�
 - 适用范围：所有 skill 与专家团内嵌 skill
 - 首次解决记录：2026-12-04，iso-figure-forge 1.0.4
 
+### 文本与代码注释未中文化
+- 风险类别：可整改
+- 触发条件：产物内 README.md、SKILL.md 正文、agents/*.md、references/*.md、risk-playbook.md、版本说明.md 仍为英文叙述，或 .py / .js / .mjs / .ts / .sh 的 `#`、`//`、`/* */` 注释整段英文。典型：page-craft-studio 的 check.mjs 保留 `// default Chrome profile folder...` 等英文注释
+- 根因：工厂只有「所有输出与用户语言一致」的通用约束，spec-checklist A–E 无中文化校验项，Phase 5 只查繁体残留与展示字段汉字数；源素材为英文时 Phase 0.5/2 未逐段翻译即原样保留。参考 spec-checklist F1–F3
+- 解决步骤：1) Phase 0.5 精简阶段把英文说明性文本与代码注释翻译为中文，技术标识符、命令、路径、API 名、单位保留英文；2) Phase 2 写内嵌 skill 与 agent 定义时直接以中文产出；3) 打包前运行 F 节校验脚本并贴出输出；4) 确需保留的第三方英文原文（许可注释、上游 API 契约注释）由主理人确认后在版本说明.md 记录具体文件与理由，方可豁免；5) 已在交付阶段的产物按版本规则 patch+1 并补版本说明
+- 验证方法：`python checks/localization_check.py <产物>` 退出码 0，SUMMARY 中 F1 / F2 / F3 三项全达标（spec-checklist F 节）
+- 适用范围：所有产物（skill 与专家团）。F3 保留英文边界不属于本整改：LICENSE 原文、plugin.json 英文字段、SKILL.md frontmatter 的 `*_en` 字段必须保留英文，不得为通过 F1/F2 而翻译它们
+- 首次解决记录：2026-12-07，依据用户要求补齐规则，非平台驳回
+
 ## 写入规则
 
 - 只由主理人在风险成功解决并复审通过后追加。
