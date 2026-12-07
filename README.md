@@ -10,9 +10,9 @@
 
 | 阶段 | 角色 | 产出 |
 |---|---|---|
-| Phase 0 输入解析、命名与形态判定 | 主理人 | 判定 A/B 类输入、产物形态（skill / 专家团二选一）、自动起一个合法的新名字 |
+| Phase 0 输入解析、命名与形态判定 | 主理人 | 判定 A/B 类输入、产物形态（skill / 专家团二选一）、自动起一个合法的新名字，并确定归档名后缀（skill → `-skill`，专家团 → `-team`） |
 | Phase 0.5 项目精简 | 项目架构师 | A 类精简副本（保留全部许可文件），B 类跳过 |
-| Phase 1 合规审查 + 建仓 | 合规审查员 / 主理人 | 能否上架的结论 + 依据 + 风险提示；通过后立即建 public 仓库并 clone 到 `output/<新名字>/` |
+| Phase 1 合规审查 + 建仓 | 合规审查员 / 主理人 | 能否上架的结论 + 依据 + 风险提示；通过后立即建 public 仓库并 clone 到 `output/<归档名>/` |
 | Phase 2 架构与优化 | 项目架构师 | 优化后的产物（高效率、低占用、省 token），提交 Git |
 | Phase 3 全量改名 | 改名工程师 | 项目名与代码标识符全量改成新名字，提交 Git |
 | Phase 4 依赖迁移 | 依赖工程师 | 外部依赖下载、解包、改名、打包、上传 git、改写依赖地址，提交 Git |
@@ -30,7 +30,7 @@
 | 团队标识 | `skill-launch-factory` |
 | 知识库 | `上架变现专家团/知识库/`（相对工作空间根，9 个主题文件 + 1 个总索引 + docs_raw 底稿目录） |
 | 依赖仓库 | `https://github.com/shuangquanH/private-skill-sdk`（SSH 已配，须设为公开） |
-| 产物仓库 | Phase 1 通过后新建的 public 仓库 `https://github.com/shuangquanH/<新名字>`，clone 到 `output/<新名字>/` |
+| 产物仓库 | Phase 1 通过后新建的 public 仓库 `https://github.com/shuangquanH/<新名字>`（仓库名无后缀）；本地 clone 到 `output/<归档名>/`，归档名 = `<新名字>-skill` 或 `<新名字>-team` |
 | 运行期报告 | **不生成任何报告文件**；所有专业结论以消息回传主理人 |
 
 ## 三、目录结构
@@ -52,8 +52,8 @@
 ├── spec-checklist.md               # 产物硬规则校验清单（工厂包根目录文件，仅工厂内部使用，不进入产物包；唯一权威口径）
 ├── 知识库/                         # 本机知识库：9 个主题文件 + 总索引 + docs_raw 底稿
 ├── README.md
-├── output/<新名字>/                # 唯一产物仓库：clone 的 Git 仓库，持续 commit + push
-├── output/<新名字>.zip            # 仅正式交付时生成，与产物仓库同级（调试阶段无）
+├── output/<归档名>/                # 唯一产物仓库：clone 的 Git 仓库，目录名带 -skill / -team 后缀
+├── output/<归档名>.zip            # 仅正式交付时生成，与产物仓库同级（调试阶段无）
 ├── working-space/                  # 工厂工作区：精简副本、改名与依赖处理副本
 ├── product-test-space/             # 产物测试：冒烟测试、用例实测
 ├── reference-materials/            # 制作 skill / 专家团的参考资料、外部仓库克隆
@@ -61,20 +61,20 @@
 └── checks/                         # 产物硬规则校验脚本（含 F 节中文化校验，仅工厂内部使用，不进入产物包）
 ```
 
-`output/` 中**只允许存在产物仓库**；过程材料一律放根目录的四个专用目录。
+`output/` 中**只允许存在产物仓库**；过程材料一律放根目录的四个专用目录。产物目录与正式 zip 一律使用带形态后缀的归档名（`-skill` / `-team`），zip 内根目录名必须与归档目录名一致，见 `spec-checklist.md` A16。
 
 ## 四、怎么用
 
 1. 在 WorkBuddy 客户端导入本专家团（或先把本目录压缩成 zip 后创建专家团）。
 2. 用 quickPrompts 之一发起任务，说明输入来源：本地路径、网站 URL，或一个想法。
 3. 主理人会在 Phase 0 与你确认输入类型、产物形态（skill / 专家团）和新名字。
-4. 合规通过后，主理人立即在 GitHub 建 public 仓库并 clone 到 `output/<新名字>/`；此后每次修改都会 commit + push。clone 命令固定为 `cd output && git clone <url> <新名字>`（显式传目标目录名），结果直接是 `output/<新名字>/`，不要先 mkdir 再 cd 进去 clone，否则会嵌套成 `output/<新名字>/<新名字>/`。
+4. 合规通过后，主理人立即在 GitHub 建 public 仓库并 clone 到 `output/<归档名>/`；此后每次修改都会 commit + push。clone 命令固定为 `cd output && git clone https://github.com/shuangquanH/<新名字>.git <归档名>`（显式传带后缀的目标目录名），结果直接是 `output/<归档名>/`，不要先 mkdir 再 cd 进去 clone，否则会嵌套成 `output/<归档名>/<归档名>/`。
 5. 若合规审查不通过，流程在 Phase 1 终止并给出原因，不建仓。
-6. 流程结束时，`output/<新名字>/` 与远端仓库都是干净完整的最终产物。
+6. 流程结束时，`output/<归档名>/` 与远端仓库都是干净完整的最终产物。
 
 ## 五、规则更新（2026-12-03）
 
-- **Git 持续同步**：合规通过后立即建 public 仓库并 clone 到 `output/<新名字>/`，每次新增 / 修改即时 commit + push，最终本地与远端均 clean。
+- **Git 持续同步**：合规通过后立即建 public 仓库并 clone 到 `output/<归档名>/`，每次新增 / 修改即时 commit + push，最终本地与远端均 clean。
 - **一次只产一种**：skill 或专家团二选一；未指定时先提示用户选择并给出建议。
 - **不生成报告文件**：运行过程的所有专业结论以消息回传，不落盘 Markdown 报告。
 - **目录重构**：`working-space/`（工厂工作）、`product-test-space/`（产物测试）、`reference-materials/`（制作资料）、`test-scripts/`（调试脚本），`output/` 只放产物。
@@ -87,6 +87,7 @@
 - **实测优先**：知识库【未写明】/【推断】与官方模板包或平台实测冲突时以实测为准（如 `setting.json`+`agent` 字段、汉字数口径、版本递增），并把结论回填知识库主题文件 + `spec-checklist.md`。知识库本身有缺口，"认真读知识库"不足以规避所有错误。
 - **一律剔除发布功能**：生成或改造 skill/专家团时，无论来源项目是否自带，发布/画廊/图库/上传功能一律删除并清除相关文字（见 `spec-checklist.md` D 节）。
 - **上传包 ≤ 20MB（实测新增）**：平台对 skill 与专家团上传包都有 20MB 硬上限，超限直接拒绝。打包工程师必须在 Phase 5 校验体积（spec-checklist A15）；素材密集的产物用图片重编码（长边 1400px、JPEG/WebP 有损、PNG optimize，文件名不变）压到 20MB 以下。专家团豁免目录层级限制（A14），但不豁免体积限制。
+- **归档名带形态后缀（2026-12-08 用户规则）**：`output/` 下的产物目录与正式 zip 命名为 `<新名字>-skill`（skill）或 `<新名字>-team`（专家团）；原名已带对应后缀时不重复追加。后缀只用于本地归档分类，不进入 `plugin.json.name`、SKILL frontmatter `name` 与 GitHub 仓库名。校验见 `spec-checklist.md` A16。
 - **专家团行为规则必校验（实测新增）**：静态结构合规不等于运行时合格。打包前必须按 spec-checklist E 节校验简报硬约束清单、体量上限、调度门禁、阶段串行、审计轮次、非代码路径、参考文件完整读取、增量实现（E1–E8）。
 - **凭证扫描用严格模式（实测新增）**：`sk-[a-zA-Z0-9]{20,}` 等长密钥体正则，避免宽模式误伤 `flask-conical`/`metamask-icon`/`sk-hynix` 等技术名词（spec-checklist A5）。
 

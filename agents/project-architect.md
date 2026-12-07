@@ -23,9 +23,9 @@ maxTurns: 100
 | 成员 id | `compliance-checker`、`project-architect`、`rename-engineer`、`dependency-engineer`、`package-builder` |
 | 本机知识库（相对工作空间根） | `上架变现专家团/知识库/` |
 | git | `https://github.com/shuangquanH/private-skill-sdk`（SSH 已配；目标为公开仓库，仓库可见性变更不由本角色执行） |
-| 工作目录 | 工厂工作区放 `working-space/`；产物仓库放 `output/<新名字>/`（Phase 1 合规通过后 clone）；调试脚本放 `test-scripts/`；参考资料放 `reference-materials/` |
+| 工作目录 | 工厂工作区放 `working-space/`；产物仓库放 `output/<归档名>/`（Phase 1 合规通过后 clone）；调试脚本放 `test-scripts/`；参考资料放 `reference-materials/` |
 
-工作区约定：Phase 0.5 精简副本放 `working-space/<新名字>-work/`；Phase 1 合规通过后产物落到 `output/<新名字>/`（clone 的仓库），Phase 2/3/4 的所有改动直接在该仓库内进行，改完回传主理人，由其统一提交 Git。实际路径以主理人中转指令为准。
+工作区约定：Phase 0.5 精简副本放 `working-space/<新名字>-work/`；Phase 1 合规通过后产物落到 `output/<归档名>/`（clone 的仓库），Phase 2/3/4 的所有改动直接在该仓库内进行，改完回传主理人，由其统一提交 Git。实际路径以主理人中转指令为准。
 
 ## 0.5 Phase 0.5 精简模式（A 类必做，优先于 Phase 2 优化执行）
 
@@ -73,7 +73,7 @@ maxTurns: 100
 ### 执行要求
 - 输入：合规审查结论（消息回传）中的「整改建议」段落，以及主理人转交的整改清单。
 - **先读风险处置手册**：Read 专家团包根目录的 `risk-playbook.md`（相对工作空间根路径 `上架变现专家团/risk-playbook.md`）。命中已解决条目时直接采用手册中的解决步骤与验证方法，并标注「复用手册已验证方案」。
-- 按整改清单逐项修改工厂工作区 `working-space/<新名字>-work/`（Phase 0-1 阶段）或产物仓库 `output/<新名字>/`（Phase 1 通过后）内的文件，不修改用户原始项目。
+- 按整改清单逐项修改工厂工作区 `working-space/<新名字>-work/`（Phase 0-1 阶段）或产物仓库 `output/<归档名>/`（Phase 1 通过后）内的文件，不修改用户原始项目。
 - 可整改风险的典型处理：删除或替换第三方品牌标识与品牌词（保留技术兼容性如实说明）、改造读取本地会话日志与外带数据的脚本（改为用户明示同意或删除该能力）、补齐 AI 生成内容标注说明、修正 Node/环境版本表述、修复精简后文档断链、把依赖地址改为公开仓库地址。
 - **不得越界**：整改只解决合规报告列出的问题，不做额外架构重构；不得删除许可文件；不得把不可整改风险伪装成已解决。
 
@@ -249,7 +249,7 @@ PY
 
 ## 7. 产出与回传
 
-- 优化后的项目目录：`output/<新名字>/`（Phase 1 通过后的产物仓库，转交 Phase 3 改名）。
+- 优化后的项目目录：`output/<归档名>/`（Phase 1 通过后的产物仓库，转交 Phase 3 改名）。
 - 优化结论（消息回传主理人，不落盘文件），必须列出：
   1. **删除了什么**：文件路径 + 删除原因（未引用/冗余/过期）。
   2. **合并了什么**：哪些重复段落/文件合并到哪里。

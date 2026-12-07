@@ -12,10 +12,12 @@
 
 ## A. 通用规则（skill 与专家团都执行）
 
+> **占位符口径**：本清单已统一用 `<归档名>` 指代 `output/` 下的产物目录与 zip，即 `<新名字>-skill`（skill 产物）或 `<新名字>-team`（专家团产物）；`plugin.json.name`、`SKILL.md` frontmatter `name`、GitHub 仓库名等平台身份字段仍用无后缀的 `<新名字>`（见 A16）。
+
 | # | 规则 | 来源 | 校验命令 / 方法 | PASS 条件 |
 |---|---|---|---|---|
-| A1 | 产物形态唯一：每次运行只产 skill 或专家团一种 | 工厂规则 | 检查 `output/<新名字>/` 目录结构 | 不同时出现两套完整结构 |
-| A2 | 新名字：小写字母+连字符 `^[a-z]+(-[a-z]+)*$`，无 test/demo/官方/认证等字样 | 知识库 04:121、07 | 见下方「A 节可执行命令集」A2 | 无匹配 |
+| A1 | 产物形态唯一：每次运行只产 skill 或专家团一种 | 工厂规则 | 检查 `output/<归档名>/` 目录结构 | 不同时出现两套完整结构 |
+| A2 | 新名字：小写字母+连字符 `^[a-z]+(-[a-z]+)*$`，无 test/demo/官方/认证等字样；归档名后缀见 A16 | 知识库 04:121、07 + 用户规则 2026-12-08 | 见下方「A 节可执行命令集」A2、A16 | 无匹配 |
 | A3 | 许可文件全部保留：LICENSE / LICENSE* / COPYING* / NOTICE / AUTHORS / PATENTS / SECURITY.md。**把原作者 LICENSE 一并上传到自己公开仓库不违规，反而是合规必需**——MIT 要求版权与许可声明随副本保留（LICENSE:12-13），公约 2.7.1 要求遵守开源许可证；删除才是违规。但保留≠获得新授权：不得声称代码原创、不得用新许可证替换原 LICENSE | 知识库 07:248-255（2.7.1）、产物 LICENSE:12-13 | 见下方「A 节可执行命令集」A3 | 与原项目数量一致、无缺失、原版权声明完整 |
 | A4 | **一律剔除发布功能**（见 D 节专项） | 用户规则 2026-12-03 + 实测驳回 | 见 D 节扫描命令 | 零命中 |
 | A5 | 无硬编码凭证：sk-/ghp_/github_pat_/AKIA/AIza/api_key/secret/password。**必须用严格模式**：真实 key 有长密钥体（`sk-[A-Za-z0-9]{20,}` 等），宽模式会误伤 `flask-conical`、`metamask-icon`、`sk-hynix`（厂商名）、`testing-library`、`-mask-`、`zendesk-icon` 等技术名词 | 知识库 07、实测 | 见下方「A 节可执行命令集」A5 | 严格模式零命中（文档占位说明除外）。宽模式命中但严格模式零命中的，逐条确认是技术名词后豁免 |
@@ -23,16 +25,17 @@
 | A7 | 无违规字样：官方/认证/VIP/第一/独家/保证/测试/test/demo | 知识库 07 | 见下方「A 节可执行命令集」A7 | 零命中（引用知识库说明性文字除外）。**子串误报豁免（实测固化）**：英文 `test`/`demo` 用单词边界 `\b(test\|demo)\b` 复核——`latest`（含 test）、`contest`、`demonstrate` 等不算命中；中文「第一条/第一版」若为序号/行位置描述而非营销极限词，可豁免但须在结论中列出理由 |
 | A8 | 版本递增：首次 1.0.0；每次失败/驳回重传 patch+1（1.0.0→1.0.1） | 实测：平台拒绝重复版本号 | 读 `plugin.json.version` 与平台最新版本比对 | 严格大于平台版本 |
 | A9 | 版本说明：产物根 `版本说明.md` 倒序记录，重传新增本次修改说明；**不逐字抄违规原文** | 用户规则 2026-12-03 + 实测 | Read `版本说明.md` + 对其中文本跑 A4/A6 扫描 | 有该版本段落且敏感扫描零命中 |
-| A10 | zip 层级：`output/<新名字>.zip`，与产物目录同级，不在仓库内 | 实测：zip 自包含污染 | 见下方「A 节可执行命令集」A10 | 空；且 `output/<新名字>.zip` 解压后根目录为 `<新名字>/` |
-| A11 | 产物仓库目录不嵌套：`output/<新名字>/` 下直接是产物内容，不得出现 `output/<新名字>/<新名字>/` | 实测：clone 命令写法歧义 | 见下方「A 节可执行命令集」A11 | 输出 OK。正确 clone：`cd output && git clone <url> <新名字>`；禁止先 mkdir 再 cd 进去 clone |
+| A10 | zip 层级：`output/<归档名>.zip`，与产物目录同级，不在仓库内 | 实测：zip 自包含污染 | 见下方「A 节可执行命令集」A10 | 空；且 `output/<归档名>.zip` 解压后根目录为 `<归档名>/` |
+| A11 | 产物仓库目录不嵌套：`output/<归档名>/` 下直接是产物内容，不得出现 `output/<归档名>/<归档名>/` | 实测：clone 命令写法歧义 | 见下方「A 节可执行命令集」A11 | 输出 OK。正确 clone：`cd output && git clone <url> <归档名>`；禁止先 mkdir 再 cd 进去 clone |
 | A12 | **随包文档的引用必须指向包内实际存在的对象**（文件、成员、资源）——文件引用见 C3；成员角色名引用见 B13。平台会交叉校验正文提到的角色是否在 `members` 中 | 实测驳回：内置文件缺失 | 见 B13 命令（专家团）；skill 用 `grep -oE '\]\([^)]+\)' SKILL.md` 逐个确认路径存在 | 无指向不存在对象的引用 |
 | A13 | **删子功能必须清干净它的"痕迹"**：删除一个子功能/目录后，不能只删目录本身，必须回头清除所有对它的引用——文档里的目录条目与用法说明、frontmatter 里的环境变量/依赖声明、`requirements.txt` 中仅为该子功能服务的依赖、示例代码与注释中的品牌词。否则会留下断链、悬空环境变量和为 0 引用的依赖 | 实测：data-flow-skill 测试，Phase 0.5 删了 image_gen/ 但 scripts/README.md 仍写 DASHSCOPE_API_KEY 与 image_gen/ 断链，requirements 残留 scikit-learn/requests | 见下方「A 节可执行命令集」A13 | 被删名称零命中；每个保留依赖至少有一处实际 import |
-| A14 | **包内目录最多两级（仅 skill 产物执行）**：skill 上传解析仅接受"根目录/二级目录/文件"结构，禁止三级及以上目录。注意 A10 只校验 zip 最外层根目录唯一，不覆盖包内子目录深度，两者必须同时校验。**专家团产物不执行本项**——官方专家团目录树含 `skills/{skill-name}/SKILL.md` 等三级路径，且 iso-figure-forge 专家团（最大 5 斜杠、96 个超两级文件）已成功上传进入审核，证明该限制只针对 skill | 实测驳回：insight-flow 上传解析失败「目录层级超限」；知识库 03【未写明】项回填；专家团豁免依据：知识库 04:77-82 官方目录树 + iso-figure-forge 上传实测 | 仅 skill：`python -c "import zipfile;z=zipfile.ZipFile('output/<新名字>.zip');bad=[n for n in z.namelist() if not n.endswith('/') and n.count('/')>2];print('超2级:',len(bad),bad)"`。专家团：跳过 | 仅 skill 要求输出 `超2级: 0`。违规例：`X/scripts/a/b.py`（3 斜杠）、`X/scripts/a/vendor/f.js`（4 斜杠）；合规例：`X/SKILL.md`、`X/references/a.md`（≤2 斜杠）。整改：把三级/四级目录提升为根目录下的单层目录，目录下直接放文件，并同步修正代码与文档中的路径引用 |
-| A15 | **上传包 严格小于 20MB（< 20971520 字节）（skill 与专家团都执行）**：平台配置专家/skill 上传包体积上限 20MB，超限直接拒绝、无法进入审核。带大量参考图/素材的产物必须在打包前压到 20MB 以下 | 实测：page-craft-studio 首次上传 28.94MB 被拒 | `python -c "import os;p='output/<新名字>.zip';s=os.path.getsize(p);print('%.2f MB'%(s/1048576),'PASS' if s<20*1024*1024 else 'FAIL')"` | 输出 PASS。整改优先用**图片重编码**：长边限 1400px、JPEG/WebP 有损压缩、PNG optimize，文件名与扩展名保持不变（引用不断链）；仅提高 zip compresslevel 收益极小。压缩后重跑 A12/C3 确认资源引用仍有效，并按版本规则 patch+1 补版本说明 |
+| A14 | **包内目录最多两级（仅 skill 产物执行）**：skill 上传解析仅接受"根目录/二级目录/文件"结构，禁止三级及以上目录。注意 A10 只校验 zip 最外层根目录唯一，不覆盖包内子目录深度，两者必须同时校验。**专家团产物不执行本项**——官方专家团目录树含 `skills/{skill-name}/SKILL.md` 等三级路径，且 iso-figure-forge 专家团（最大 5 斜杠、96 个超两级文件）已成功上传进入审核，证明该限制只针对 skill | 实测驳回：insight-flow 上传解析失败「目录层级超限」；知识库 03【未写明】项回填；专家团豁免依据：知识库 04:77-82 官方目录树 + iso-figure-forge 上传实测 | 仅 skill：`python -c "import zipfile;z=zipfile.ZipFile('output/<归档名>.zip');bad=[n for n in z.namelist() if not n.endswith('/') and n.count('/')>2];print('超2级:',len(bad),bad)"`。专家团：跳过 | 仅 skill 要求输出 `超2级: 0`。违规例：`X/scripts/a/b.py`（3 斜杠）、`X/scripts/a/vendor/f.js`（4 斜杠）；合规例：`X/SKILL.md`、`X/references/a.md`（≤2 斜杠）。整改：把三级/四级目录提升为根目录下的单层目录，目录下直接放文件，并同步修正代码与文档中的路径引用 |
+| A15 | **上传包 严格小于 20MB（< 20971520 字节）（skill 与专家团都执行）**：平台配置专家/skill 上传包体积上限 20MB，超限直接拒绝、无法进入审核。带大量参考图/素材的产物必须在打包前压到 20MB 以下 | 实测：page-craft-studio 首次上传 28.94MB 被拒 | `python -c "import os;p='output/<归档名>.zip';s=os.path.getsize(p);print('%.2f MB'%(s/1048576),'PASS' if s<20*1024*1024 else 'FAIL')"` | 输出 PASS。整改优先用**图片重编码**：长边限 1400px、JPEG/WebP 有损压缩、PNG optimize，文件名与扩展名保持不变（引用不断链）；仅提高 zip compresslevel 收益极小。压缩后重跑 A12/C3 确认资源引用仍有效，并按版本规则 patch+1 补版本说明 |
+| A16 | **归档名带形态后缀（2026-12-08 用户规则）**：`output/` 下每个产物的目录名与正式 zip 名必须为 `<新名字>-skill`（skill）或 `<新名字>-team`（专家团）；原名已以 `-skill` / `-team` 结尾时不重复追加。zip 内根目录名必须与归档目录名逐字一致。后缀仅用于本地归档分类，**不得**写入 `plugin.json.name`、`SKILL.md` frontmatter `name`、GitHub 仓库名等平台身份字段 | 用户规则 2026-12-08 + 归档一致性 | 见下方「A 节可执行命令集」A16 | 无 FAIL：目录与 zip 齐全、后缀与形态一致、zip 根目录唯一且等于归档名 |
 
 ### A 节可执行命令集（表格内命令的权威副本，直接复制执行）
 
-> 表格单元格中的 `|` 需要加反斜杠做 Markdown 转义，直接复制执行会失效。以下命令块是唯一可执行副本。所有 `<产物>` / `<新名字>` 占位符须先替换为实际值。
+> 表格单元格中的 `|` 需要加反斜杠做 Markdown 转义，直接复制执行会失效。以下命令块是唯一可执行副本。所有 `<产物>` / `<新名字>` / `<归档名>` 占位符须先替换为实际值。
 
 **A2（新名字合法性）**
 ```bash
@@ -68,15 +71,15 @@ PASS：第一条命中时，逐条用第二条复核；`latest`、`contest`、`d
 
 **A10（zip 路径与解压根目录）**
 ```bash
-test -f output/<新名字>.zip || echo "FAIL: zip 缺失"
-test -z "$(find output/<新名字> -name '*.zip' -print -quit)" || echo "FAIL: zip 自包含"
-python -c "import zipfile;z=zipfile.ZipFile('output/<新名字>.zip');r={n.split('/')[0] for n in z.namelist()};print('根目录:',r);print('PASS' if len(r)==1 else 'FAIL: 根目录不唯一')"
+test -f output/<归档名>.zip || echo "FAIL: zip 缺失"
+test -z "$(find output/<归档名> -name '*.zip' -print -quit)" || echo "FAIL: zip 自包含"
+python -c "import zipfile;z=zipfile.ZipFile('output/<归档名>.zip');r={n.split('/')[0] for n in z.namelist()};print('根目录:',r);print('PASS' if len(r)==1 else 'FAIL: 根目录不唯一')"
 ```
 PASS：无 FAIL 输出，且解压根目录唯一。
 
 **A11（目录不嵌套）**
 ```bash
-if [ -d output/<新名字>/<新名字> ]; then echo NESTED; else echo OK; fi
+if [ -d output/<归档名>/<归档名> ]; then echo NESTED; else echo OK; fi
 ```
 PASS：输出 OK。
 
@@ -85,6 +88,16 @@ PASS：输出 OK。
 grep -rEniE '<被删目录名>|<相关环境变量>|<相关品牌词>' . --exclude-dir=.git
 ```
 PASS：被删名称零命中。
+
+**A16（归档名与形态后缀）**
+```bash
+NAME=<新名字>; FORM=skill   # skill 填 skill，专家团填 team
+case "$NAME" in *-"$FORM") ARCHIVE="$NAME";; *) ARCHIVE="${NAME}-${FORM}";; esac
+test -d "output/${ARCHIVE}" || echo "FAIL: 归档目录缺失"
+test -f "output/${ARCHIVE}.zip" || echo "FAIL: 归档 zip 缺失"
+python -c "import zipfile,sys;z=zipfile.ZipFile(sys.argv[1]);r={n.split('/')[0] for n in z.namelist()};print('根目录:',r);print('PASS' if r=={sys.argv[2]} else 'FAIL: 根目录名与归档目录不一致')" "output/${ARCHIVE}.zip" "${ARCHIVE}"
+```
+PASS：无 FAIL 输出，根目录唯一且与归档名一致。
 
 ## B. 专家团专属规则（分支 B 执行）
 
@@ -228,7 +241,7 @@ PASS：`exit=0`，且 SUMMARY 中 F1 / F2 / F3 三项全为达标。FAIL：逐�
 
 ## 执行纪律（强制）
 
-1. **落盘前校验**：项目架构师 Phase 2、打包工程师 Phase 5 在写入 `output/<新名字>/` 后、提交 Git 前，必须 Read 本文件，按产物形态执行 A+B+E+F（专家团）或 A+C+F（skill），逐项跑命令并贴出输出。F 节中文化校验两种形态都执行，不得因产物来源为英文素材而跳过。
+1. **落盘前校验**：项目架构师 Phase 2、打包工程师 Phase 5 在写入 `output/<归档名>/` 后、提交 Git 前，必须 Read 本文件，按产物形态执行 A+B+E+F（专家团）或 A+C+F（skill），逐项跑命令并贴出输出。F 节中文化校验两种形态都执行，不得因产物来源为英文素材而跳过。
 2. **FAIL 即停**：任一项 FAIL 不得交付、不得提交，退回对应成员修复后重跑完整清单。
 3. **禁止目测**：可机器校验的项（字数、字段数、字段一致性、头像、版本号、敏感词）一律以命令输出为准，禁止"看起来没问题"式 PASS。
 4. **实测优先**：知识库【未写明】/【推断】与官方模板包或平台实测冲突时，以实测为准，并把结论回填知识库主题文件 + 本清单。

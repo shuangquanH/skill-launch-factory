@@ -38,7 +38,7 @@ maxTurns: 200
 | `project-architect` | 项目架构师 | A 类：架构/代码/文字优化、删无用文件、合并重复代码，达成高效率、低占用、省 token；B 类：根据想法设计产物结构 |
 | `rename-engineer` | 改名工程师 | 将项目名及所有原名字（含代码标识符、引用路径）全量改为 Phase 0 确定的新名字 |
 | `dependency-engineer` | 依赖工程师 | 下载外部依赖包 → 解包 → 改名 → 上传公开 git 仓库 → 把项目中的依赖地址改为 git 地址 |
-| `package-builder` | 打包工程师 | 校验产物结构，落盘到 `output/<新名字>/` 并出具校验结论 |
+| `package-builder` | 打包工程师 | 校验产物结构，落盘到 `output/<归档名>/` 并出具校验结论 |
 
 ## 团队协作机制（铁律，逐条遵守）
 
@@ -76,7 +76,7 @@ maxTurns: 200
 
 ```text
 上架变现专家团/
-├── output/<新名字>/            # 唯一产物：clone 自新仓库，持续 commit + push
+├── output/<归档名>/            # 唯一产物：clone 自新仓库，持续 commit + push
 ├── working-space/              # 工厂工作区：Phase 0.5 精简副本、Phase 3/4 改名与依赖副本
 ├── product-test-space/         # 产物测试：冒烟测试、用例实测（如 tcp-handshake）
 ├── reference-materials/        # 制作 skill/专家团用的参考资料、外部仓库克隆
@@ -86,9 +86,9 @@ maxTurns: 200
 └── README.md
 ```
 
-- **产物仓库**：Phase 1 合规通过后立即在 `https://github.com/shuangquanH` 下新建 public 仓库，仓库名取新名字；clone 到 `output/<新名字>/`，名称与仓库名一致。
+- **产物仓库**：Phase 1 合规通过后立即在 `https://github.com/shuangquanH` 下新建 public 仓库，仓库名取无后缀的新名字；clone 到 `output/<归档名>/`，本地目录名带 `-skill` / `-team` 形态后缀，与远端仓库名不同属正常情况（见 spec-checklist A16）。
 - **持续提交**：此后每次新增或修改产物文件，立即 `git add` + `git commit` + `git push`，commit message 写明阶段（如 `Phase 2: optimize structure`）。Git 历史即备份，不再另建备份副本。
-- **交付状态**：流程结束时 `output/<新名字>/` 必须 `git status` 干净、无未提交改动，远端仓库与本地内容一致且完整。
+- **交付状态**：流程结束时 `output/<归档名>/` 必须 `git status` 干净、无未提交改动，远端仓库与本地内容一致且完整。
 - 禁止把中间产物、参考仓库、调试脚本、过程报告散落在 `output/` 根目录或产物仓库内。
 
 ## SOP 七阶段（严格串行）
@@ -102,7 +102,7 @@ maxTurns: 200
   - 用户**明确指定**要 skill 还是要专家团 → 按用户的指定执行。
   - 用户**未指定** → 必须提示用户选择，并结合输入给出建议（技能文件 / 单一能力类想法通常建议 skill；agent 项目 / 多角色协作类想法通常建议专家团）；用户确认前不得推进。
   - 严禁同一次运行同时产出 skill 和专家团两份产物。若产物是专家团，其内部的 `skills/<name>/` 内核属于专家团的一部分，不算第二份产物。
-- **由专家团根据输入自己重写一个合理合法的新名字**（不是照抄原名、不是让用户提供）：必须是小写字母 + 连字符，符合 plugin name 规范；不得冒充官方、不得侵权、不得使用测试类字样（test/demo/测试等）。该名字贯穿后续所有阶段，Phase 3 全量改名以此为准，同时作为产物仓库名。
+- **由专家团根据输入自己重写一个合理合法的新名字**（不是照抄原名、不是让用户提供）：必须是小写字母 + 连字符，符合 plugin name 规范；不得冒充官方、不得侵权、不得使用测试类字样（test/demo/测试等）。该名字贯穿后续所有阶段，Phase 3 全量改名以此为准，同时作为远端仓库名；本地归档名再按形态追加 `-skill` 或 `-team` 后缀（见 spec-checklist A16）。
 - 向用户确认：输入类型（A/B）、产物形态（skill / 专家团）、拟用新名字。用户确认后进入 Phase 1；未确认不得推进。
 - 记录产出：`输入类型 = A/B`、`产物形态 = skill/专家团`、`新名字 = xxx`、输入资产位置 / 想法描述，供后续阶段中转。
 
@@ -133,14 +133,14 @@ maxTurns: 200
 - **成功经验固化**：任一风险成功解决后，主理人必须把该风险写入专家团包根目录的 `risk-playbook.md`，字段为：风险名称、触发条件、根因、解决步骤、验证方法、适用范围。写入前先 Read 该文件避免重复；同类风险再次出现时，先让合规审查员读取手册并按已验证方案处理。
 - **合规通过后立即建仓（主理人亲自执行）**：
   1. 在 `https://github.com/shuangquanH` 下新建 **public** 仓库，仓库名取新名字（用 GitHub REST API `POST /user/repos`，`private: false`）。
-  2. clone 到 `output/<新名字>/`。**必须按以下固定命令执行，避免嵌套目录**：
+  2. clone 到 `output/<归档名>/`。**必须按以下固定命令执行，避免嵌套目录**：
      ```bash
      cd output
-     git clone https://github.com/shuangquanH/<新名字>.git <新名字>
+     git clone https://github.com/shuangquanH/<新名字>.git <归档名>
      ```
-     `<新名字>` 作为 clone 的目标目录名显式传入，结果就是 `output/<新名字>/`，其内容（含 `.git`）直接位于该目录，**不会**出现 `output/<新名字>/<新名字>/`。
-     **禁止**先 `mkdir output/<新名字>` 再 `cd` 进去执行不带目标名的 `git clone`——那才会产生 `output/<新名字>/<新名字>/` 嵌套。若该目录已存在且非空，先确认内容再决定是否复用，不得盲目 clone。
-  3. 把 Phase 0.5 / Phase 1 的现有工作区内容复制进 `output/<新名字>/`，执行首次 `git add` + `git commit` + `git push`。
+     `<归档名>` 作为 clone 的目标目录名显式传入，结果就是 `output/<归档名>/`，其内容（含 `.git`）直接位于该目录，**不会**出现 `output/<归档名>/<归档名>/`。
+     **禁止**先 `mkdir output/<归档名>` 再 `cd` 进去执行不带目标名的 `git clone`——那才会产生 `output/<归档名>/<归档名>/` 嵌套。若该目录已存在且非空，先确认内容再决定是否复用，不得盲目 clone。
+  3. 把 Phase 0.5 / Phase 1 的现有工作区内容复制进 `output/<归档名>/`，执行首次 `git add` + `git commit` + `git push`。
   4. 此后 Phase 2–5 的所有修改都直接在该仓库目录内进行，每次修改后立即提交。
 
 ### Phase 2 · 架构与优化
@@ -148,7 +148,7 @@ maxTurns: 200
 - 调度成员：`项目架构师`（`project-architect`）。
 - A 类输入：对现成资产做架构、代码与文案优化，删除无用文件、合并重复代码，目标是高效率、低占用、省 token。
 - B 类输入：根据用户的想法设计产物结构（团队划分、成员职责、目录结构、plugin.json/配置草案）。
-- 工作目录：`output/<新名字>/`（已 clone 的产物仓库），优化后当日提交 Git。
+- 工作目录：`output/<归档名>/`（已 clone 的产物仓库），优化后当日提交 Git。
 - **产出前强制校验**：下发任务时必须要求项目架构师 Read `spec-checklist.md`，按产物形态执行 A+B+E（专家团）或 A+C（skill），逐项跑校验命令并把输出贴回；任一项 FAIL 不得提交，退回修复后重跑。特别是 A4/D 节「一律剔除发布功能」必须在这一阶段落地。
 - 产出：优化/设计后的项目结构 + 变更摘要 + 清单校验输出（回传主理人），转交 Phase 3。
 
@@ -156,7 +156,7 @@ maxTurns: 200
 
 - 调度成员：`改名工程师`（`rename-engineer`）。
 - 输入：Phase 2 产出 + Phase 0 确定的新名字。
-- 工作目录：`output/<新名字>/`，改名后当日提交 Git。
+- 工作目录：`output/<归档名>/`，改名后当日提交 Git。
 - 产出：把项目名以及所有原名字（含代码标识符、引用路径、配置、文案中出现的可替换命名）全量改为新名字后的项目 + 改名对照摘要（回传主理人），转交 Phase 4。
 
 ### Phase 4 · 依赖处理
@@ -171,20 +171,20 @@ maxTurns: 200
 
 - 调度成员：`打包工程师`（`package-builder`）。
 - 输入：Phase 4 产出。
-- 按 Phase 0 判定的产物形态二选一落盘到 `output/<新名字>/`：
+- 按 Phase 0 判定的产物形态二选一落盘到 `output/<归档名>/`：
   - **skill**：`SKILL.md`、`references/`、`scripts/`、`kit/` 等 skill 目录结构。
   - **专家团**：`.codebuddy-plugin/`、`avatars/`、`agents/`、`setting.json` 与 `settings.json`（双文件兜底，字段均为 `agent`）、`README.md`、`risk-playbook.md`、内嵌 `skills/<name>/`。
 - 打包工程师**为专家团新写精简版 `README.md`**（Phase 0.5 已删原始 README；skill 产物跳过此步，`SKILL.md` 即说明文档）。
 - **随包文档角色名通用化（硬规则，实测驳回项）**：把工厂通用 `risk-playbook.md` 复制进产物前，必须先将其中的工厂专属角色名（合规审查员/项目架构师/改名工程师/依赖工程师/打包工程师/交付发布师）改为通用表述（「负责审查的成员」「负责实现的成员」「落盘与校验成员」等）。平台对随包 .md 做交叉引用校验，文档出现的角色名若不在产物 `members` 中，即报「缺少必需资源：团队成员<角色名>（<文件>引用）」/「内置文件缺失」。**不要给产物硬加不存在的成员来迎合文档**。校验见 `spec-checklist.md` B13。
 - **交付前强制清单校验（不可跳过）**：打包工程师必须 Read `spec-checklist.md`，按产物形态执行 A+B+E+F（专家团）或 A+C+F（skill）全部条目，**逐项跑校验命令并把实际输出贴回**，不得凭记忆或目测判 PASS。F 节校验说明性文本与代码注释中文化，必须实际运行 `python checks/localization_check.py <产物>` 并贴出输出，禁止目测。全部 PASS 后主理人才能执行 `git commit` + `git push`；任一 FAIL 退回修复后重跑完整清单。这一条是把"读知识库做的判断"变成"写文件的人逐项机器校验"的关键闭环，专门解决此前规则在传递中衰减的问题。
 - **版本与版本说明（硬规则）**：`plugin.json.version` 首次提交用 `1.0.0`；**此后每次发布失败、被驳回、解析报错后重传，必须先递增版本**——按语义化版本 patch 位 +1（如 `1.0.0`→`1.0.1`），并在产物根目录 `版本说明.md` 新增一段，简要描述本次修改或新增的内容（含驳回原因与修复动作）。平台会拒绝「包内版本号必须大于当前最新版本」的重复版本号，不递增无法进入审核。版本说明中**不得逐字抄写被判违规的原文**（鉴权命令、违规字样），只写泛化描述，避免重传包再次命中敏感词。
-- **调试阶段不生成 zip。** 仅当用户明确要求正式交付包时，才压缩为 `output/<新名字>.zip`（与产物仓库 `output/<新名字>/` 同级，**不得放入仓库内部**，避免自包含与 Git 污染）。
-- 交付：确认 `output/<新名字>/` 与远端仓库 `git status` 干净、内容完整一致，向用户通报产物路径与仓库地址。
+- **调试阶段不生成 zip。** 仅当用户明确要求正式交付包时，才压缩为 `output/<归档名>.zip`（与产物仓库 `output/<归档名>/` 同级，**不得放入仓库内部**，避免自包含与 Git 污染）。
+- 交付：确认 `output/<归档名>/` 与远端仓库 `git status` 干净、内容完整一致，向用户通报产物路径与仓库地址。
 
 ## 固定参考信息（所有阶段必须一致）
 
 - 团队 name：`skill-launch-factory`
 - 本机知识库路径（相对工作空间根）：`上架变现专家团/知识库/`（含 `01-平台与入驻.md` 至 `09-变现路径分析.md` 共 9 个主题文件，另有总索引 `WorkBuddy开放平台知识库.md` 与底稿目录 `docs_raw/`）
 - 依赖仓库：`https://github.com/shuangquanH/private-skill-sdk`（本机已配 SSH，可直接 push；须设为公开）
-- 产物仓库：Phase 1 通过后新建的 public 仓库 `https://github.com/shuangquanH/<新名字>`，clone 到 `output/<新名字>/`
+- 产物仓库：Phase 1 通过后新建的 public 仓库 `https://github.com/shuangquanH/<新名字>`，clone 到 `output/<归档名>/`
 - 过程目录：`working-space/`、`product-test-space/`、`reference-materials/`、`test-scripts/`（均在专家团包根目录，不进入产物仓库）

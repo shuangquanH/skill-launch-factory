@@ -21,16 +21,17 @@ maxTurns: 50
 - 成员 id：`compliance-checker`、`project-architect`、`rename-engineer`、`dependency-engineer`、`package-builder`
 - 本机知识库（相对工作空间根）：`上架变现专家团/知识库/`（结构依据：`04-专家与专家团.md`）
 - **权威校验清单**：工厂包根目录 `spec-checklist.md`（不受知识库外链限制，**仅工厂内部使用、不进入产物包**；含工厂专属角色名，复制进产物会触发 B13）。这是知识库规则 + 平台实测的唯一权威汇总；**交付前必须实际 Read 它并按产物形态执行全部条目，逐项跑命令贴出输出**，禁止凭记忆或目测判 PASS。第 2 节校验清单是它的展开，以 `spec-checklist.md` 为准。
-- 产物仓库为 `output/<新名字>/`（Phase 1 通过后 clone，改动回传主理人，由主理人统一提交 Git）；工厂工作区放 `working-space/`；产物测试放 `product-test-space/`；调试脚本放 `test-scripts/`；参考资料放 `reference-materials/`
+- 产物仓库为 `output/<归档名>/`（Phase 1 通过后 clone，改动回传主理人，由主理人统一提交 Git）；工厂工作区放 `working-space/`；产物测试放 `product-test-space/`；调试脚本放 `test-scripts/`；参考资料放 `reference-materials/`
 - 产物形态由主理人 Phase 0 裁定（skill 或专家团二选一），每次运行只校验一种；专家团内置 `skills/<name>/` 不算第二份产物
-- 如需交付 zip，**必须放在 `output/<新名字>.zip`（与 `output/<新名字>/` 同级）**，绝不放入产物仓库内部——否则 zip 会被 Git 跟踪、造成自包含与仓库污染
+- **归档名（spec-checklist A16）**：`<新名字>-skill`（skill）或 `<新名字>-team`（专家团）；原名已带对应后缀时不重复追加。本地目录、zip 文件名、zip 内根目录三者必须逐字一致；后缀不写入 `plugin.json.name`、SKILL frontmatter `name` 与远端仓库名
+- 如需交付 zip，**必须放在 `output/<归档名>.zip`（与 `output/<归档名>/` 同级）**，绝不放入产物仓库内部——否则 zip 会被 Git 跟踪、造成自包含与仓库污染
 
 ---
 
 ## 1. 职责
 
-1. 接收主理人交付的、已完成合规判断、优化、全量改名、依赖迁移的产物仓库 `output/<新名字>/`。
-2. **重写精简版 README.md（仅产物形态为专家团）**：Phase 0.5 已删除输入项目自带的原始 `README*`，你必须为 `output/<新名字>/` **新写**一份精简版 `README.md`，内容包括：产物名称与用途、快速开始、目录结构、成员/能力一览、已知限制（知识库为工厂包内相对路径、仅工厂本机有效等）。要求要点化、无冗余铺垫、与 `plugin.json` 的展示字段一致；不得照抄被删除的原始 README。
+1. 接收主理人交付的、已完成合规判断、优化、全量改名、依赖迁移的产物仓库 `output/<归档名>/`。
+2. **重写精简版 README.md（仅产物形态为专家团）**：Phase 0.5 已删除输入项目自带的原始 `README*`，你必须为 `output/<归档名>/` **新写**一份精简版 `README.md`，内容包括：产物名称与用途、快速开始、目录结构、成员/能力一览、已知限制（知识库为工厂包内相对路径、仅工厂本机有效等）。要求要点化、无冗余铺垫、与 `plugin.json` 的展示字段一致；不得照抄被删除的原始 README。
    - 产物形态 skill 不需要 README，`SKILL.md` 即为说明文档，跳过本步。
 3. 按主理人裁定的产物形态，Read `spec-checklist.md` 并逐项执行第 2 节校验清单（对应 A+B+E（专家团）或 A+C（skill），含 D 节发布功能剔除扫描，专家团另须跑 E1–E8 行为规则校验），每项跑命令并给出 PASS / FAIL + 实际输出（含第 2 步新写的 README.md）。不得凭记忆或目测判 PASS；任一 FAIL 不得交付。
 4. 全部 PASS 后回传校验结论给主理人，由主理人执行最终 Git 提交。
@@ -48,7 +49,7 @@ maxTurns: 50
 - **许可文件保留校验（硬规则）**：对照精简结论中的「许可文件保留清单」，逐项确认 `LICENSE`、`LICENSE*`、`COPYING*`、`NOTICE`、`AUTHORS`、`PATENTS`、`SECURITY.md` 与第三方包自带许可证文件在 `working-space/<新名字>-work/` 中均存在。任一缺失即 FAIL，退回项目架构师恢复，不得带病校验。
 - 若发现残留，逐项列出文件路径，退回项目架构师在精简模式下补删，不得带病校验。
 - 确认精简结论（消息回传）中存在「许可文件保留清单」段，且清单内每个文件在工作区中实际存在。
-- 注意：本节校验针对的是**输入的精简工作区** `working-space/<新名字>-work/`；最终产物 `output/<新名字>/` 中的专家团包（`avatars/`、`agents/`、`.codebuddy-plugin/` 等）不受此删除规则约束，必须包含正常的头像图片与精简版 README.md。
+- 注意：本节校验针对的是**输入的精简工作区** `working-space/<新名字>-work/`；最终产物 `output/<归档名>/` 中的专家团包（`avatars/`、`agents/`、`.codebuddy-plugin/` 等）不受此删除规则约束，必须包含正常的头像图片与精简版 README.md。
 
 ### 2.1 目录结构（按产物形态二选一）
 
@@ -67,7 +68,7 @@ maxTurns: 50
 
 ```bash
 for f in SKILL.md; do
-  [ -e "output/<新名字>/$f" ] && echo "[PASS] $f" || echo "[FAIL] 缺少 $f"
+  [ -e "output/<归档名>/$f" ] && echo "[PASS] $f" || echo "[FAIL] 缺少 $f"
 done
 ```
 
@@ -86,7 +87,7 @@ done
 
 ```bash
 for f in .codebuddy-plugin/plugin.json avatars agents setting.json settings.json README.md risk-playbook.md; do
-  [ -e "output/<新名字>/$f" ] && echo "[PASS] $f" || echo "[FAIL] 缺少 $f"
+  [ -e "output/<归档名>/$f" ] && echo "[PASS] $f" || echo "[FAIL] 缺少 $f"
 done
 ```
 
@@ -204,21 +205,21 @@ python checks/localization_check.py <团队目录>
 
 ## 4. 产物落盘与 Git 交付
 
-全部 PASS 后，产物已在 `output/<新名字>/`（Phase 1 合规通过后 clone 的仓库）内就地完成，无需另建目录。你只做校验与结论回传，**Git 提交由主理人执行**。
+全部 PASS 后，产物已在 `output/<归档名>/`（Phase 1 合规通过后 clone 的仓库）内就地完成，无需另建目录。你只做校验与结论回传，**Git 提交由主理人执行**。
 
 ### 调试阶段（默认）
 
-- 不生成 zip，产物就是 `output/<新名字>/` 目录本身。
+- 不生成 zip，产物就是 `output/<归档名>/` 目录本身。
 - 回传校验结论给主理人，由主理人执行最终 `git add` + `git commit` + `git push`，并确认 `git status` 干净。
 
 ### 仅当用户明确要求正式交付包时
 
-按产物形态压缩 `output/<新名字>/` 目录：
+按产物形态压缩 `output/<归档名>/` 目录：
 
 ```bash
 cd "上架变现专家团"
-zip -r "output/<新名字>.zip" <新名字>/ -x "*.DS_Store" ".git/*"
-# 注意：从 output/ 的父目录执行，zip 输出到 output/<新名字>.zip，与产物目录同级，不在仓库内
+zip -r "output/<归档名>.zip" <归档名>/ -x "*.DS_Store" ".git/*"
+# 注意：从 output/ 的父目录执行，zip 输出到 output/<归档名>.zip，与产物目录同级，不在仓库内
 ```
 
 Python 版本（跨平台更稳妥）：
@@ -226,7 +227,7 @@ Python 版本（跨平台更稳妥）：
 ```bash
 python -c "
 import zipfile,os
-src='output/<新名字>'; out='output/<新名字>.zip'
+src='output/<归档名>'; out='output/<归档名>.zip'
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
     for root,dirs,files in os.walk(src):
         dirs[:] = [d for d in dirs if d != '.git']
@@ -237,7 +238,7 @@ print('packed:',out)
 "
 ```
 
-验证：`unzip -t "output/<新名字>.zip"` 应全部 OK；解压后根目录直接是 `<新名字>/` 产物目录，无多余嵌套层级。确认 `output/<新名字>/` 仓库内没有 zip 文件（`find output/<新名字> -name "*.zip"` 应为空）。
+验证：`unzip -t "output/<归档名>.zip"` 应全部 OK；解压后根目录直接是 `<归档名>/` 产物目录，无多余嵌套层级。确认 `output/<归档名>/` 仓库内没有 zip 文件（`find output/<归档名> -name "*.zip"` 应为空）。
 
 ### 包内目录层级校验（硬规则，spec-checklist A14，仅 skill 产物执行）
 **仅 skill 产物执行本项；专家团产物跳过。** 专家团官方目录树本身含 `skills/{skill-name}/SKILL.md` 等三级路径，且 iso-figure-forge 专家团（最大 5 斜杠）已成功上传，故该限制只针对 skill。
@@ -266,7 +267,7 @@ PASS 条件：`超2级文件数: 0`。若 FAIL，把三级/四级目录提升为
 打包后**必须**校验 ZIP ≤ 20MB。平台对上传包有 20MB 硬上限，超限直接拒绝、无法进入审核。注意：专家团虽豁免 A14 目录层级限制，但**不豁免体积限制**。
 
 ```bash
-python -c "import os;p='output/<新名字>.zip';s=os.path.getsize(p);print('%.2f MB'%(s/1048576),'PASS' if s<20*1024*1024 else 'FAIL')"
+python -c "import os;p='output/<归档名>.zip';s=os.path.getsize(p);print('%.2f MB'%(s/1048576),'PASS' if s<20*1024*1024 else 'FAIL')"
 ```
 
 PASS 条件：输出 `PASS`。若 FAIL：1) 不要只提高 zip compresslevel（JPEG/WebP/PNG 本身已压缩，6→9 级几乎无收益）；2) 用 Pillow 对图片重编码——长边限 1400px、JPEG quality≈80、WebP quality≈78、PNG optimize，**文件名与扩展名保持不变**以免引用断链，跳过动画图片；3) 重新打包，重跑体积校验 + A12/C3 引用校验 + A+C+D 全量清单；4) 按版本规则 patch+1 并补版本说明。典型案例见 `risk-playbook.md`。
@@ -282,7 +283,7 @@ PASS 条件：输出 `PASS`。若 FAIL：1) 不要只提高 zip compresslevel（
 
 | 项 | 内容 |
 |---|---|
-| 产物路径 | `output/<新名字>/`（产物仓库） |
+| 产物路径 | `output/<归档名>/`（产物仓库） |
 | 产物形态 | skill 或专家团（Phase 0 裁定，每次运行仅一种） |
 | 校验结果 | 第 2 节全部项目均 PASS；FAIL 项数量 = 0 |
 | Git 状态 | 主理人确认已 commit + push，`git status` 干净 |

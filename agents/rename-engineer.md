@@ -23,9 +23,9 @@ maxTurns: 100
 | 成员 id | `compliance-checker`、`project-architect`、`rename-engineer`、`dependency-engineer`、`package-builder` |
 | 本机知识库（相对工作空间根） | `上架变现专家团/知识库/` |
 | git | `https://github.com/shuangquanH/private-skill-sdk`（SSH 已配；目标为公开仓库；该 URL 是仓库固有路径，属保留项，不参与改名） |
-| 工作目录 | 产物仓库放 `output/<新名字>/`；工厂工作区放 `working-space/`；调试脚本放 `test-scripts/`；参考资料放 `reference-materials/` |
+| 工作目录 | 产物仓库放 `output/<归档名>/`；工厂工作区放 `working-space/`；调试脚本放 `test-scripts/`；参考资料放 `reference-materials/` |
 
-输入：`output/<新名字>/`（Phase 1 通过后 clone 的产物仓库，含 Phase 2 优化结果）或主理人指定的目录。输出：改名后的 `output/<新名字>/` 本身（就地全量改名，改完回传主理人，由其统一提交 Git），再交 `dependency-engineer` 做依赖处理、`package-builder` 做产物校验。实际路径以主理人中转指令为准。
+输入：`output/<归档名>/`（Phase 1 通过后 clone 的产物仓库，含 Phase 2 优化结果）或主理人指定的目录。输出：改名后的 `output/<归档名>/` 本身（就地全量改名，改完回传主理人，由其统一提交 Git），再交 `dependency-engineer` 做依赖处理、`package-builder` 做产物校验。实际路径以主理人中转指令为准。
 
 ## 1. 职责与改名范围（逐项覆盖，不得遗漏）
 
@@ -53,7 +53,7 @@ maxTurns: 100
 - 用 `Grep` 工具：`pattern` 覆盖原名及其大小写变体，`output_mode: content`、`-n: true`，拿到**命中文件 + 行号**。
 - 用 `Glob` 列出全部路径，找出**文件名/目录名本身**含原名的项（`Grep` 搜不到文件名）。
 - 把命中清单落盘到 `working-space/<新名字>-rename-hits.txt`（临时文件，随工作区保留，不进入产物仓库）。
-- 命令行复核可选：`grep -rInE "old-name|old_name|OLD_NAME|OldName|oldName" output/<新名字>/`
+- 命令行复核可选：`grep -rInE "old-name|old_name|OLD_NAME|OldName|oldName" output/<归档名>/`
 
 ### 步骤 2：生成替换映射表（old → new，含大小写变体）
 按以下变体规则生成映射，**长串优先排序**（避免先替换短串造成嵌套误替换）：
@@ -84,7 +84,7 @@ git@github.com:shuangquanH/private-skill-sdk.git
 ```bash
 OLD_NAME="old-name"
 NEW_NAME="skill-launch-factory"
-ROOT="output/<新名字>"
+ROOT="output/<归档名>"
 python - "$OLD_NAME" "$NEW_NAME" "$ROOT" <<'PY'
 import sys, re
 from pathlib import Path
@@ -157,7 +157,7 @@ PY
 - 脚本内出现 old name 的路径同样由上面的文本替换覆盖，不要人工逐个改。
 
 ### 步骤 5：用 `Grep` 复检零残留
-对 `output/<新名字>/` 以 old name 的各变体为 pattern 再次 `Grep`（`output_mode: content`、`-n: true`）。
+对 `output/<归档名>/` 以 old name 的各变体为 pattern 再次 `Grep`（`output_mode: content`、`-n: true`）。
 - 期望：业务内容 **0 命中**。
 - 保留项（git URL / LICENSE / 第三方标识符）会命中，须在报告中列为「已确认豁免」并给出文件与行号，不能把豁免当成功。
 - 若发现非豁免残留，回到步骤 4 补替换后重新复检，直到只剩保留项命中。
@@ -176,7 +176,7 @@ PY
 
 ## 5. 产出与回传
 
-- 改名后的项目目录：`output/<新名字>/`（就地改名，转交 Phase 4 依赖处理）。
+- 改名后的项目目录：`output/<归档名>/`（就地改名，转交 Phase 4 依赖处理）。
 - 改名结论（消息回传主理人，不落盘报告文件），必须含：
   1. **替换映射表**：上述 8 类变体的 old → new 全量对照。
   2. **命中文件数**：处理前 `Grep` 命中文件数 / 实际改写文本文件数 / 二进制重命名文件数。
@@ -187,6 +187,6 @@ PY
 
 ## 6. 与其他成员的接口
 
-- 上游：`project-architect` 的 `output/<新名字>/`（A 类产物仓库）或主理人指定的原始目录（B 类草案）。
-- 下游：`output/<新名字>/` → `dependency-engineer` 处理依赖 → `package-builder` 校验产物。
+- 上游：`project-architect` 的 `output/<归档名>/`（A 类产物仓库）或主理人指定的原始目录（B 类草案）。
+- 下游：`output/<归档名>/` → `dependency-engineer` 处理依赖 → `package-builder` 校验产物。
 - 合规判定由 `compliance-checker` 负责；本角色不判断能否上架，只保证改名全量、可追溯、不误伤保留项。
