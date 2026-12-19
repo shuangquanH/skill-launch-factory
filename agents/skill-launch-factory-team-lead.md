@@ -116,7 +116,7 @@ maxTurns: 200
 - 按以下三类清单删除（用户已明确授权，无需再逐项确认）：
   1. **系统与垃圾文件**：`.DS_Store`、`Thumbs.db`、`desktop.ini`、`*.swp`、`*.tmp`、`*.log`、`.gitignore`、`.gitattributes`、`.git/`、`__pycache__/`、`node_modules/`、`.venv/`。
   2. **不必要的描述性文件**：`README*`、`CHANGELOG*`、`CONTRIBUTING*`、`CODE_OF_CONDUCT*`、`ROADMAP*`、`SECURITY*`；注意：专家团包自身必需的 `README.md` 由 Phase 5 打包工程师另行生成精简版，此处删除的是输入项目自带的原始说明文档。
-  3. **测试与配置类**：`tests/`、`evals/`、`*.test.*`、`*.spec.*`、`.github/`、CI 配置、`examples/` 下的 PDF（15M 级大文件）与图片资源（webp/png/jpg）；代码与脚本本体保留。
+  3. **测试与配置类**：`tests/`、`evals/`、`*.test.*`、`*.spec.*`、`.github/`、CI 配置、`examples/` 下的 PDF（15M 级大文件）与图片资源（webp/png/jpg）；代码与脚本本体保留。**删除前必须做引用检测（防功能缺失）**：对待删图片/PDF 逐个 `grep -rEnF '<资源名>' <工作区>` 查代码/脚本引用；被实际引用（运行时素材）则保留并列进「保留资源清单」，仅无引用的纯文档示例可删；判断不清一律保留。架构师须在精简结论回传该清单，打包工程师复核。
 - **许可文件一律保留（硬规则）**：`LICENSE`、`LICENSE*`、`COPYING`、`COPYING*`、`NOTICE`、`AUTHORS`、`PATENTS`、`SECURITY.md`、文件名或路径含 `license`/`licence`/`copyright` 的文件，以及第三方包自带的许可证文件，全部保留，不得删除。理由：MIT 等开源许可证要求在副本中保留版权与许可声明，公约 2.7.1 要求遵守开源许可证；删除许可文件会直接导致上架失败。项目架构师须回传「许可文件保留清单」（文件路径 + 字节数）。
 - **删除边界**：`SKILL.md`、`agents/`、`references/`、`scripts/`（非 test）、`kit/`、`src/`、`output/` 等业务核心文件不得删除；`plugin.json`（若输入是专家团包）不得删除。
 - **一律剔除发布功能（硬规则，A/B 类、skill/专家团全适用）**：无论来源项目是否自带，凡发布/画廊/图库/上传相关功能一律剔除——删除发布脚本（文件名含 `publish`/`gallery`/`release`）、发布说明文档、发布类 agent 及其头像、图库配置、CI 发布工作流；清除 README/SKILL.md/agent 定义/配置中一切发布、上传、外链描述与鉴权引导文字。发布功能不是核心能力，且是审核驳回高发源。完整扫描命令见 `spec-checklist.md` D 节，精简完成后必须跑一遍确认零命中。
@@ -161,7 +161,7 @@ maxTurns: 200
 ### Phase 3 · 全量改名
 
 - 调度成员：`改名工程师`（`rename-engineer`）。
-- 输入：Phase 2 产出 + Phase 0 确定的新名字。
+- 输入：Phase 2 产出 + Phase 0 确定的新名字 + **架构师 Phase 2 强制输出的「改名保留项清单」**（第三方包名/API 常量/环境变量/许可证原文，供改名工程师做掩码，防止误改 import 导致功能失效）。主理人下发给改名工程师的任务指令中**必须包含该清单**；若 Phase 2 产出缺此清单，先退回架构师补齐再推进，不得让改名工程师在无清单状态下全量替换。
 - 工作目录：`output/<归档名>/`，改名后当日提交 Git。
 - 产出：把项目名以及所有原名字（含代码标识符、引用路径、配置、文案中出现的可替换命名）全量改为新名字后的项目 + 改名对照摘要（回传主理人），转交 Phase 4。
 
@@ -171,6 +171,7 @@ maxTurns: 200
 - 输入：Phase 3 产出。
 - 流程：下载外部依赖包 → 解压/解包 → 按新名字改名 → 上传至公开 git 仓库（`https://github.com/shuangquanH/private-skill-sdk`，本机已配 SSH，可直接 push；如需新建公开仓库，依赖包一律改为公开仓库地址）→ 将项目中的依赖地址改写为对应的 git 地址 → 若项目含 Python 依赖且无依赖清单，按 `dependency-engineer` 第 4.2 节自动补建 `requirements.txt`（只写依赖名、版本留空待用户确认）。
 - 产出：依赖已迁移、依赖地址已改为 git 地址的项目 + 依赖处理摘要（回传主理人），转交 Phase 5。提交 Git。
+- **功能等价性冒烟门禁（强制，防功能缺失）**：依赖工程师须在 `product-test-space/<归档名>-smoke/` 完成第 4.3 节冒烟验证（干净环境依赖可拉取 + 核心入口可运行 + 保留资源/import 等价性对照），并回传冒烟记录。**冒烟 FAIL 不得进入 Phase 5**，退回对应成员修复后重跑；冒烟脚本与输出只留在过程目录，不进产物仓库（否则触发 A7 test 字样 FAIL）。这是全流程唯一的功能验证环节，不得以「静态校验全 PASS」替代。
 - **依赖仓库可见性门禁（强制，责任角色已明确）**：上传依赖前，依赖工程师必须确认 `private-skill-sdk` 为 Public（见其手册第 3.3 节）。若发现为 Private，**由依赖工程师负责执行可见性变更**（`gh repo edit shuangquanH/private-skill-sdk --visibility public --accept-visibility-change-consequences`），但须先经你向用户取得知情同意；用户拒绝公开则本阶段不得继续 push，升级由你决定是否终止。依赖工程师回传「可见性已改 Public + 时间」后，你负责写入 `risk-playbook.md`。不得因 project-architect 手册写明「可见性变更不由该角色执行」而误判为无人负责——那是架构师的职责边界，承接方是依赖工程师。
 - 注意：若 Phase 1 结论提示第三方依赖许可证风险，须先向用户确认是否已接受，再执行本阶段。
 

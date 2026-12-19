@@ -32,6 +32,7 @@
 | A14 | **包内目录最多两级（仅 skill 产物执行）**：skill 上传解析仅接受"根目录/二级目录/文件"结构，禁止三级及以上目录。注意 A10 只校验 zip 最外层根目录唯一，不覆盖包内子目录深度，两者必须同时校验。**专家团产物不执行本项**——官方专家团目录树含 `skills/{skill-name}/SKILL.md` 等三级路径，且 iso-figure-forge 专家团（最大 5 斜杠、96 个超两级文件）已成功上传进入审核，证明该限制只针对 skill | 实测驳回：insight-flow 上传解析失败「目录层级超限」；知识库 03【未写明】项回填；专家团豁免依据：知识库 04:77-82 官方目录树 + iso-figure-forge 上传实测 | 仅 skill：`python -c "import zipfile;z=zipfile.ZipFile('output/<归档名>.zip');bad=[n for n in z.namelist() if not n.endswith('/') and n.count('/')>2];print('超2级:',len(bad),bad)"`。专家团：跳过 | 仅 skill 要求输出 `超2级: 0`。违规例：`X/scripts/a/b.py`（3 斜杠）、`X/scripts/a/vendor/f.js`（4 斜杠）；合规例：`X/SKILL.md`、`X/references/a.md`（≤2 斜杠）。整改：把三级/四级目录提升为根目录下的单层目录，目录下直接放文件，并同步修正代码与文档中的路径引用 |
 | A15 | **上传包 严格小于 20MB（< 20971520 字节）（skill 与专家团都执行）**：平台配置专家/skill 上传包体积上限 20MB，超限直接拒绝、无法进入审核。带大量参考图/素材的产物必须在打包前压到 20MB 以下 | 实测：page-craft-studio 首次上传 28.94MB 被拒 | `python -c "import os;p='output/<归档名>.zip';s=os.path.getsize(p);print('%.2f MB'%(s/1048576),'PASS' if s<20*1024*1024 else 'FAIL')"` | 输出 PASS。整改优先用**图片重编码**：长边限 1400px、JPEG/WebP 有损压缩、PNG optimize，文件名与扩展名保持不变（引用不断链）；仅提高 zip compresslevel 收益极小。压缩后重跑 A12/C3 确认资源引用仍有效，并按版本规则 patch+1 补版本说明 |
 | A16 | **归档名带形态后缀（2026-12-08 用户规则）**：`output/` 下每个产物的目录名与正式 zip 名必须为 `<新名字>-skill`（skill）或 `<新名字>-team`（专家团）；原名已以 `-skill` / `-team` 结尾时不重复追加。zip 内根目录名必须与归档目录名逐字一致。后缀仅用于本地归档分类，**不得**写入 `plugin.json.name`、`SKILL.md` frontmatter `name`、GitHub 仓库名等平台身份字段 | 用户规则 2026-12-08 + 归档一致性 | 见下方「A 节可执行命令集」A16 | 无 FAIL：目录与 zip 齐全、后缀与形态一致、zip 根目录唯一且等于归档名 |
+| A17 | **功能等价性冒烟（强制门禁，防功能缺失）**：转化后产物须在 `product-test-space/` 干净环境按新依赖地址安装/构建成功、核心入口可运行、保留资源与 import 等价性对照 PASS；冒烟记录由依赖工程师回传、打包工程师复核。这是全流程唯一功能验证环节，静态结构全 PASS 不能替代。**冒烟脚本/输出不得进入产物仓库**（会触发 A7 test 字样） | 工厂自检修复 2026-12-19（功能保真缺口） | 见下方「A 节可执行命令集」A17；人工核对冒烟记录三项 | 有冒烟记录且 PASS；产物内无 `-smoke/`、无测试脚本/输出 |
 
 ### A 节可执行命令集（表格内命令的权威副本，直接复制执行）
 
@@ -98,6 +99,14 @@ test -f "output/${ARCHIVE}.zip" || echo "FAIL: 归档 zip 缺失"
 python -c "import zipfile,sys;z=zipfile.ZipFile(sys.argv[1]);r={n.split('/')[0] for n in z.namelist()};print('根目录:',r);print('PASS' if r=={sys.argv[2]} else 'FAIL: 根目录名与归档目录不一致')" "output/${ARCHIVE}.zip" "${ARCHIVE}"
 ```
 PASS：无 FAIL 输出，根目录唯一且与归档名一致。
+
+**A17（产物内无冒烟/测试残留，功能验证记录核对）**
+```bash
+# 产物仓库内不得有冒烟/测试残留（过程目录 product-test-space/ 才是它们的合法位置）
+grep -rEniE '\-smoke|smoke[_-]?test|pip install|npm install|go mod download' <产物> --include='*.md' --include='*.py' --include='*.js' --include='*.json' || true
+find <产物> -type d \( -iname '*smoke*' -o -iname 'test*' \) 2>/dev/null
+```
+PASS：两条命令零命中（冒烟记录以消息回传，不在产物内）。另需人工向主理人索取依赖工程师「功能等价性冒烟记录」，确认三项（依赖可拉取 / 核心入口可运行 / 等价性对照）均为 PASS；缺记录或 FAIL 即 FAIL。
 
 ## B. 专家团专属规则（分支 B 执行）
 

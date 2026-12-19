@@ -77,7 +77,7 @@ https://github.com/shuangquanH/private-skill-sdk
 git@github.com:shuangquanH/private-skill-sdk.git
 ```
 
-第三方包名与许可证原文片段由 `compliance-checker` / `dependency-engineer` 提供后追加进保留表。
+**完整保留表必须合并以下两来源，缺一即停**：① 架构师 Phase 2 优化结论中**强制输出**的「改名保留项清单」（第三方包名、SDK 名、API 端点/常量、环境变量名、许可证原文片段——这是主输入，**必须主动向主理人索取并 Read，不得等成员上报**）；② 本手册第 3、4 节列明的 git 固有路径。若主理人未转交架构师的保留项清单，须回传主理人索取后再动手，**禁止在清单缺失时执行全量替换**。合规审查员/依赖工程师在后续阶段新发现的保留项，追加进保留表并对已替换内容复核回滚。
 
 ### 步骤 4：用 Python 脚本批量替换（含二进制文件按需重命名）
 
