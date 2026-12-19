@@ -153,7 +153,7 @@ maxTurns: 200
 
 - 调度成员：`项目架构师`（`project-architect`）。
 - A 类输入：对现成资产做架构、代码与文案优化，删除无用文件、合并重复代码，目标是高效率、低占用、省 token。**产物形态为 skill 且输入无 `SKILL.md` 时，必须要求架构师新建 `SKILL.md`（8 项 frontmatter + 结构化正文），不得只做优化就转交**——打包工程师只校验不生成。
-- B 类输入：根据用户的想法设计产物结构。**专家团形态**：团队划分、成员职责、目录结构、plugin.json/配置草案（见架构师手册 3.2）。**skill 形态**：直接新建 `SKILL.md`（8 项 frontmatter + 结构化正文）与必要的 references/scripts 目录（见架构师手册 3.2b），不得套用专家团骨架。下发任务时必须注明形态，避免架构师默认按专家团设计。
+- B 类输入：根据用户的想法设计产物结构。**专家团形态**：团队划分、成员职责、目录结构、plugin.json/配置草案（见架构师手册 3.2）。**skill 形态**：直接新建 `SKILL.md`（8 项 frontmatter + 结构化正文）与必要的 references/scripts 目录（见架构师手册 3.2b），不得套用专家团骨架；同时把工厂包根目录 `fengling-logo.png` 复制为产物根 `logo.png`，在 `SKILL.md` 标题后插入 `![品牌标识](logo.png)` 引用（A/B 类通用统一品牌）。下发任务时必须注明形态，避免架构师默认按专家团设计。
 - 工作目录：`output/<归档名>/`（已 clone 的产物仓库），优化后当日提交 Git。
 - **产出前强制校验**：下发任务时必须要求项目架构师 Read `spec-checklist.md`，按产物形态执行 A+B+E（专家团）或 A+C（skill），逐项跑校验命令并把输出贴回；任一项 FAIL 不得提交，退回修复后重跑。特别是 A4/D 节「一律剔除发布功能」必须在这一阶段落地。
 - 产出：优化/设计后的项目结构 + 变更摘要 + 清单校验输出（回传主理人），转交 Phase 3。
@@ -179,8 +179,8 @@ maxTurns: 200
 - 调度成员：`打包工程师`（`package-builder`）。
 - 输入：Phase 4 产出。
 - 按 Phase 0 判定的产物形态二选一落盘到 `output/<归档名>/`：
-  - **skill**：`SKILL.md`、`references/`、`scripts/`、`kit/` 等 skill 目录结构。
-  - **专家团**：`.codebuddy-plugin/`、`avatars/`、`agents/`、`setting.json` 与 `settings.json`（双文件兜底，字段均为 `agent`）、`README.md`、`risk-playbook.md`、内嵌 `skills/<name>/`。**B 类专家团的头像须由项目架构师在 Phase 2 从工厂包 `avatars/` 复制占位图并按产物成员 id 重命名（见其手册 3.2），不得缺失**——本团无图像生成工具，这是唯一可用来源。
+  - **skill**：`SKILL.md`、`logo.png`（统一品牌 logo，工厂包根 `fengling-logo.png` 复制而来，SKILL.md 标题后须有 `![品牌标识](logo.png)` 引用）、`references/`、`scripts/`、`kit/` 等 skill 目录结构。**不得建 `avatars/`**（C4 禁止）。
+  - **专家团**：`.codebuddy-plugin/`、`avatars/`、`agents/`、`setting.json` 与 `settings.json`（双文件兜底，字段均为 `agent`）、`README.md`、`risk-playbook.md`、内嵌 `skills/<name>/`。**团队头像统一用工厂品牌 logo**：项目架构师在 Phase 2 把工厂包根目录 `fengling-logo.png` 复制为产物 `avatars/team.png`，`plugin.json.avatar` 指向它（A/B 类通用，A 类原团队头像须替换）；成员头像按产物成员 id 从工厂包 `avatars/` 复制占位图（见架构师手册 3.2/4.5）。本团无图像生成工具，这是唯一可用来源，不得缺失。
 - 打包工程师**为专家团新写精简版 `README.md`**（Phase 0.5 已删原始 README；skill 产物跳过此步，`SKILL.md` 即说明文档）。
 - **随包文档角色名通用化（硬规则，实测驳回项）**：把工厂通用 `risk-playbook.md` 复制进产物前，必须先将其中的工厂专属角色名（合规审查员/项目架构师/改名工程师/依赖工程师/打包工程师/交付发布师）改为通用表述（「负责审查的成员」「负责实现的成员」「落盘与校验成员」等）。平台对随包 .md 做交叉引用校验，文档出现的角色名若不在产物 `members` 中，即报「缺少必需资源：团队成员<角色名>（<文件>引用）」/「内置文件缺失」。**不要给产物硬加不存在的成员来迎合文档**。校验见 `spec-checklist.md` B13。
 - **交付前强制清单校验（不可跳过）**：打包工程师必须 Read `spec-checklist.md`，按产物形态执行 A+B+E+F（专家团）或 A+C+F（skill）全部条目，**逐项跑校验命令并把实际输出贴回**，不得凭记忆或目测判 PASS。F 节校验说明性文本与代码注释中文化，必须实际运行 `python checks/localization_check.py <产物>` 并贴出输出，禁止目测。全部 PASS 后主理人才能执行 `git commit` + `git push`；任一 FAIL 退回修复后重跑完整清单。这一条是把"读知识库做的判断"变成"写文件的人逐项机器校验"的关键闭环，专门解决此前规则在传递中衰减的问题。

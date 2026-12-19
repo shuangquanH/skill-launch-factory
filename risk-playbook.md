@@ -300,6 +300,15 @@ grep -rEnE '合规审查员|项目架构师|改名工程师|依赖工程师|打�
 - 适用范围：B 类想法生成专家团。A 类沿用输入自带头像，交改名工程师同步改名即可
 - 首次解决记录：2026-12-19，工厂自检修复，非平台驳回
 
+### 产物品牌标识不统一（决策：统一使用工厂 logo）
+- 风险类别：可整改
+- 触发条件：工厂此前无统一品牌标识——专家团团队头像各异（A 类沿用输入、B 类占位图），skill 完全无 logo 概念。多个产物上架后品牌不一致，无法形成统一识别
+- 根因：工厂规则只规定头像「格式合规」（512×512/≤500KB），未规定「内容统一」；skill 因平台无头像字段且 C4 禁止 avatars/ 目录，长期无 logo 承载位
+- 解决步骤：1) 确立工厂包根 `fengling-logo.png`（512×512、147KB、RGBA）为统一品牌 logo 并纳入版本管理；2) 专家团：`plugin.json.avatar` 一律指向 `avatars/team.png`，该文件由工厂 logo 复制而来（A/B 类通用，A 类原团队头像须替换），成员头像仍用占位图；3) skill：包根放 `logo.png`（工厂 logo 复制），SKILL.md 标题后加 `![品牌标识](logo.png)` 引用，不建 avatars/ 目录；4) spec-checklist 增 B10b（专家团团队头像=品牌 logo）与 C5（skill logo + 引用），打包工程师加 `cmp` 与 `grep` 校验；5) 架构师、主理人 SOP、README 同步
+- 验证方法：`cmp -s <产物>/avatars/team.png <工厂包根>/fengling-logo.png`（专家团）与 `cmp -s <产物>/logo.png <工厂包根>/fengling-logo.png`（skill）均 PASS；skill 的 `grep -q '!\[品牌标识\](logo.png)' SKILL.md` PASS 且无 avatars/ 目录
+- 适用范围：所有本工厂转化的 skill 与专家团产物。此 logo 为工厂自有品牌，不违反「第三方品牌标识禁用」条目（那条针对无授权使用他人商标）
+- 首次解决记录：2026-12-19，工厂品牌统一决策，非平台驳回
+
 ## 写入规则
 
 - 只由主理人在风险成功解决并复审通过后追加。

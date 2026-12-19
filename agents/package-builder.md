@@ -60,6 +60,7 @@ maxTurns: 50
 - **责任边界（硬规则）**：`SKILL.md` 由项目架构师在 Phase 2 生成或优化（A 类无 SKILL.md 时新建、B 类想法直接新建，见其手册 2.2 / 3.2b）。你**只校验、不生成**；若发现 `SKILL.md` 缺失或为空壳，立即退回主理人调度架构师补写，不得自行撰写、不得判 PASS。
 
 - [ ] 存在 `SKILL.md`（frontmatter 含 name/display_name/display_name_en/description/description_zh/description_en/version/author 八项，version 符合 `^\d+\.\d+\.\d+$`，正文结构化）
+- [ ] **存在统一品牌 `logo.png`**：与工厂包根目录 `fengling-logo.png` 内容一致（`cmp -s` 比对），且 `SKILL.md` 标题后有 `![品牌标识](logo.png)` 引用（A/B 类通用）
 - [ ] 存在 `references/`（若 SKILL.md 引用了它）
 - [ ] 存在 `scripts/`（若 SKILL.md 引用了它）
 - [ ] 存在 `kit/`（若 SKILL.md 引用了它）
@@ -69,9 +70,13 @@ maxTurns: 50
 校验指令：
 
 ```bash
-for f in SKILL.md; do
+for f in SKILL.md logo.png; do
   [ -e "output/<归档名>/$f" ] && echo "[PASS] $f" || echo "[FAIL] 缺少 $f"
 done
+# 品牌 logo 一致性 + SKILL.md 引用
+cmp -s output/<归档名>/logo.png <工厂包根>/fengling-logo.png && echo '[PASS] logo一致' || echo '[FAIL] logo不一致'
+grep -q '!\[品牌标识\](logo.png)' output/<归档名>/SKILL.md && echo '[PASS] SKILL.md引用logo' || echo '[FAIL] SKILL.md缺logo引用'
+[ ! -d output/<归档名>/avatars ] && echo '[PASS] 无avatars目录' || echo '[FAIL] skill不应有avatars(C4)'
 ```
 
 **产物形态：专家团**
@@ -144,6 +149,7 @@ done
 
 ### 2.4 头像（仅专家团执行；skill 跳过本节）
 
+- [ ] **团队头像为统一品牌 logo**：`plugin.json.avatar` 指向 `avatars/team.png`，且该文件与工厂包根目录 `fengling-logo.png` 内容一致（用 `cmp` 比对）。A/B 类通用，不得保留项目原团队头像
 - [ ] 所有头像为 **512×512 px** 正方形，格式为 PNG 或 JPG
 - [ ] 单张 ≤ **500KB**
 - [ ] `plugin.json` 中引用的每个头像路径实际存在（团队头像、主理人头像、每位成员头像）
@@ -159,6 +165,8 @@ for p in glob.glob('<团队目录>/avatars/*'):
     ok = im.size==(512,512) and sz<=500*1024 and im.format in ('PNG','JPEG')
     print(('[PASS] ' if ok else '[FAIL] ')+p, im.size, sz)
 "
+# 团队头像须为统一品牌 logo（与工厂包根目录 logo 逐字节一致）
+cmp -s <团队目录>/avatars/team.png <工厂包根>/fengling-logo.png && echo '[PASS] 团队头像=品牌logo' || echo '[FAIL] 团队头像非品牌logo'
 ```
 
 ### 2.5 安全与合规扫描（两种产物形态均执行）

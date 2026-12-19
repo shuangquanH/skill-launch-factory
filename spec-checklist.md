@@ -113,6 +113,7 @@ PASS：无 FAIL 输出，根目录唯一且与归档名一致。
 | B8 | `defaultInitPrompt` == `quickPrompts[0]`（整对象 en+zh 完全一致） | 知识库 04:165 | python `d['defaultInitPrompt']==d['quickPrompts'][0]` | True |
 | B9 | `categoryId` 取值合法（知识库 15 项之一） | 知识库 04:164、303-319 | 对照 04 列表 | 在列表内 |
 | B10 | 头像 512×512、单文件 ≤500KB；所有 `members[].avatar` 与 `plugin.json.avatar` 文件存在 | 知识库 04:59 + 实测 | `python` + Pillow 读尺寸；`Path(m['avatar']).exists()` | 尺寸/大小达标且文件齐全 |
+| B10b | 团队头像 `plugin.json.avatar` 指向 `avatars/team.png`，且该文件与工厂包根 `fengling-logo.png` 逐字节一致（统一品牌 logo，A/B 类通用） | 工厂规则（2026-12-19 品牌统一） | `cmp -s <产物>/avatars/team.png <工厂包根>/fengling-logo.png` | PASS（成员头像仍可为占位图） |
 | B11 | `members` 含主理人(role=lead)+成员(role=member)；`agents` 数与 `members` 数一致；`teamInfo.memberAgents` ⊆ members 且不含主理人 | 知识库 04:178-188 + 实测 | python 断言 | 全部成立 |
 | B12 | 每个 `agents[]` 路径对应的 MD 存在，且 frontmatter 字段完整（name/description/displayName/profession） | 知识库 04:203-216 | 逐文件 Read + `ls` | 齐全 |
 | B13 | **随包 .md 不得引用产物成员名单之外的具体角色名（实测驳回项）**：平台对随包文档做交叉引用校验，文档出现某角色名而 `members` 无此成员即报「资产包缺少必需资源：团队成员<角色名>（<文件>引用）」/「内置文件缺失」。典型：工厂通用手册原文塞进产物，里面的「合规审查员」在产物成员里不存在 | **实测驳回**（2026-12-03 iso-figure-forge）；知识库无此规则，属平台运行时行为 | 见下方「B13 可执行命令」 | 零命中（这些是工厂专属角色，不应出现在任何产物的随包文档；改写为「负责审查的成员」「负责实现的成员」等通用表述）。通用角色「主理人」不算成员身份引用，允许保留 |
@@ -131,7 +132,8 @@ PASS：零命中。通用角色「主理人」允许保留。
 | C1 | `SKILL.md` frontmatter 必填 8 项：name/display_name/display_name_en/description/description_zh/description_en/version/author | 知识库 03:192 | Read frontmatter 逐项 | 无缺失 |
 | C2 | `version` 语义化版本 | 知识库 03:130 | 正则 `^\d+\.\d+\.\d+$` | 匹配 |
 | C3 | 正文结构化，references/scripts 引用无断链 | 知识库 03 | `grep -oE '\]\([^)]+\)' SKILL.md` 逐个确认路径存在 | 无断链 |
-| C4 | 不得出现专家团专属目录（`.codebuddy-plugin/`、`avatars/`、`agents/`） | 工厂规则 | `ls -d <产物>/.codebuddy-plugin <产物>/agents 2>/dev/null` | 无输出 |
+| C4 | 不得出现专家团专属目录（`.codebuddy-plugin/`、`avatars/`、`agents/`） | 工厂规则 | `ls -d <产物>/.codebuddy-plugin <产物>/agents <产物>/avatars 2>/dev/null` | 无输出 |
+| C5 | skill 产物根目录有统一品牌 `logo.png`（与工厂包根 `fengling-logo.png` 逐字节一致），`SKILL.md` 标题后有 `![品牌标识](logo.png)` 引用 | 工厂规则（2026-12-19 品牌统一） | `cmp -s <产物>/logo.png <工厂包根>/fengling-logo.png`；`grep -q '!\[品牌标识\](logo.png)' <产物>/SKILL.md` | 两条均 PASS |
 
 ## D. 发布功能专项剔除（A4 展开，**skill 与专家团一律执行**）
 

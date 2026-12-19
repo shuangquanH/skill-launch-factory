@@ -43,7 +43,8 @@
 ```text
 上架变现专家团/
 ├── .codebuddy-plugin/plugin.json
-├── avatars/                        # 7 张 512×512 占位头像
+├── fengling-logo.png               # 统一品牌 logo（512×512），所有产物的团队头像/skill logo 来源
+├── avatars/                        # 7 张 512×512 头像（工厂自身；成员占位图）
 ├── agents/                         # 6 个角色定义
 │   ├── skill-launch-factory-team-lead.md
 │   ├── compliance-checker.md
@@ -102,7 +103,7 @@
 2. **依赖仓库必须公开**：私有仓库会导致成品在云端运行时无法拉取依赖。依赖工程师是可见性的**责任角色**（手册第 3.3 节）：push 前检查，发现 Private 时先经主理人取得用户知情同意，再执行 `gh repo edit shuangquanH/private-skill-sdk --visibility public --accept-visibility-change-consequences` 并复核；用户拒绝则记为未处理项、不得继续 push。主理人 Phase 4 设可见性门禁。
 3. **产物仓库为 public**：Phase 1 通过后自动新建公开仓库，产物源码对所有人可见。
 4. **主理人设置文件（已实测修正）**：官方模板包 `trading-team.zip` 使用 `setting.json`（单数）+ `{"agent": "<主理人名>"}`；官方文档正文写 `settings.json`（复数）且未给字段，属笔误。工厂同时生成 `setting.json` 与 `settings.json` 双文件兜底，字段一律用 `agent`（`leadAgent` 只属于 `plugin.json.teamInfo`）。2026-12-03 上传实测曾因 `leadAgent` 报错，已修复。
-5. **头像为占位图**：当前头像是统一风格的几何占位图，符合 512×512、PNG、单张 ≤500KB 的硬性规范。上架前建议替换为正式插画头像。
+5. **统一品牌 logo（2026-12-19 起）**：所有转化产物使用工厂包根 `fengling-logo.png`（512×512、147KB）作统一品牌标识——专家团作为团队头像（`avatars/team.png`，成员头像仍为几何占位图）；skill 作为包根 `logo.png` 并在 SKILL.md 顶部引用。均符合 512×512、PNG、≤500KB 规范。成员头像为占位图，上架前可替换。
 
 ## 七、规范依据
 

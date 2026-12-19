@@ -102,6 +102,7 @@ maxTurns: 100
 
 ### 2.2 具体优化动作（逐项执行）
 - **skill 产物必须有 SKILL.md（形态为 skill 时强制执行）**：主理人 Phase 0 裁定产物形态为 skill 时，先检查输入是否已含 `SKILL.md`。若已有，优化其 frontmatter 与正文；若输入是 agent 项目或其他无 `SKILL.md` 的资产，你**必须基于已理解的资产新建一份 `SKILL.md`**，不得跳过——打包工程师 Phase 5 只校验、不生成，缺此文件必然 FAIL。新建时按 `spec-checklist.md` C1 的 8 项 frontmatter（name / display_name / display_name_en / description / description_zh / description_en / version / author）与知识库 `03-技能开发.md` 第五节结构撰写：name 用 Phase 0 新名字、version 用 `1.0.0`，正文把核心能力、触发条件、使用步骤写成结构化要点，引用的 `references/`、`scripts/` 路径必须真实存在。新建/优化结果纳入 Phase 2 变更摘要回传主理人。
+- **skill 品牌 logo（A 类形态为 skill 时强制执行）**：把工厂包根目录 `fengling-logo.png` 复制为产物根 `logo.png`，并在 `SKILL.md` 正文标题后插入 `![品牌标识](logo.png)` 引用。A 类输入若自带其他 logo 一律替换；不得建 `avatars/`（C4 禁止）。详见 3.2b「skill 品牌 logo」。
 - **合并重复 prompt 段落**：把多个 Agent / SKILL 中语义重复的系统提示词合并为一份共享文本（放 `skills/` 或主理人统一转述），其余位置只保留引用说明。
 - **移除冗余说明与注释**：删除解释"这段代码在做什么"的无效注释、重复示例、过时的免责声明；保留必要的约束与边界说明。
 - **压缩 descriptions 到必要信息**：frontmatter 的 `description` 只保留"何时激活"的判断信息；正文描述压成结构化要点，不写背景故事。
@@ -154,13 +155,17 @@ skill-launch-factory/
 └── README.md                          # 推荐
 ```
 
-**B 类头像来源（硬规则，不得留空）**：B 类无现成头像，且本团工具集不含图像生成能力。你须用 `Bash` 从工厂包 `avatars/` 复制 7 张占位头像到产物 `avatars/`，再按产物实际成员 id 重命名（`team.png` + 主理人 id + 各成员 id，均为 `.png`）。占位图为统一几何风格，符合 512×512/≤500KB，可安全复用；同步把 `plugin.json.avatar` 与 `members[].avatar` 的路径改为产物实际文件名。在 README「已知限制」标注「头像为占位图，上架前建议替换」。禁止产出缺 `avatars/` 或头像路径指向工厂旧 id 的草案——打包工程师 B10 会判 FAIL。
+**B 类头像来源（硬规则，不得留空）**：B 类无现成头像，且本团工具集不含图像生成能力。用 `Bash` 从工厂包复制素材到产物 `avatars/`：
+- **团队头像统一用工厂品牌 logo**：把工厂包根目录的 `fengling-logo.png` 复制为产物 `avatars/team.png`（512×512、147KB，符合 B10）。`plugin.json.avatar` 必须指向 `avatars/team.png`。这是所有专家团产物的统一品牌标识，不得改用其他图或留空。
+- **成员头像用占位图**：从工厂包 `avatars/` 复制 6 张成员占位头像（不含原 `team.png`），按产物实际成员 id 重命名（主理人 id + 各成员 id，均为 `.png`），`members[].avatar` 指向对应文件。
+- 同步把 `plugin.json.avatar` 与 `members[].avatar` 的路径改为产物实际文件名。在 README「已知限制」标注「成员头像为占位图，上架前可替换；团队头像为统一品牌 logo」。禁止产出缺 `avatars/` 或头像路径指向工厂旧 id 的草案——打包工程师 B10 会判 FAIL。
 
 ### 3.2b skill 形态目录树（B 类 + skill 时采用，替代 3.2）
 
 ```text
 <新名字>/
 ├── SKILL.md                           # 必须：8 项 frontmatter + 结构化正文（见 spec-checklist C1）
+├── logo.png                           # 必须：统一品牌 logo（工厂包根 fengling-logo.png 复制而来）
 ├── references/                        # 可选：SKILL.md 通过 @references/xxx.md 引用
 ├── scripts/                           # 可选：SKILL.md 声明调用命令与参数
 ├── kit/                               # 可选：模板与素材
@@ -168,6 +173,8 @@ skill-launch-factory/
 ```
 
 **必须亲自生成 SKILL.md**：B 类想法没有任何现成文件，你须依据 3.1 的需求摘要**新建** `SKILL.md`——8 项 frontmatter 按 C1 填齐（name 用 Phase 0 新名字、version `1.0.0`、description 写清「何时激活」），正文按目标用户/场景/触发词/产出/边界写成结构化要点。禁止留下空的目录骨架或 TODO 占位；打包工程师只校验不生成。
+
+**skill 品牌 logo（A/B 类通用，硬规则）**：所有 skill 产物根目录必须放 `logo.png`——用 `Bash` 把工厂包根目录 `fengling-logo.png` 复制过去（512×512、147KB）。同时在 `SKILL.md` 正文**标题之后、指令正文之前**插入一行图片引用：`![品牌标识](logo.png)`（相对路径，指向包内文件）。不得建立 `avatars/` 目录（C4 禁止，skill 无头像字段）；`logo.png` 是普通图片资源，不触发平台头像校验。A 类输入若自带其他 logo，一律替换为该统一 logo。
 
 ### 3.3 编写主理人与成员定义草案（仅专家团形态执行；skill 形态跳过本节）
 - frontmatter 严格按知识库字段：`name`、`description`（英文，写清何时激活）、`displayName.{en,zh}`、`profession.{en,zh}`、`maxTurns`（可选，默认 50；本团建议主理人 100、成员 100）。
@@ -214,8 +221,8 @@ skill-launch-factory/
 
 ### 4.5 头像规范
 格式 PNG（推荐）或 JPG，**512×512 px 正方形**，**单张 ≤500KB**，漫画/插画风格、角色定位一致、无违规内容；全部放 `avatars/`，`plugin.json` 相对路径引用。本团需团队头像 1 张 + 主理人 1 张 + 5 位成员各 1 张。
-- A 类：沿用输入自带的头像（若命名与原项目名绑定，交改名工程师同步改名）；无需新生成。
-- B 类：按第 3.2 节「B 类头像来源」从工厂包 `avatars/` 复制占位头像并按产物成员 id 重命名；**不得跳过**，否则 Phase 5 打包校验 B10 必 FAIL。
+- **团队头像统一品牌（A/B 类通用）**：所有专家团产物的 `plugin.json.avatar` 一律指向团队 logo（工厂包根目录 `fengling-logo.png` → 产物 `avatars/team.png`）。A 类输入若自带团队头像，也须替换为该统一 logo；不得保留各项目原团队头像。
+- **成员头像**：A 类沿用输入自带的成员头像（若命名与原项目名绑定，交改名工程师同步改名）；B 类按第 3.2 节「B 类头像来源」从工厂包 `avatars/` 复制占位头像并按产物成员 id 重命名。**不得跳过**，否则 Phase 5 打包校验 B10 必 FAIL。
 
 ### 4.6 主理人文件名
 必须是 `skill-launch-factory-team-lead.md`，**不可用通用 `team-lead`**；`agents/`、`plugin.json.agents`、`agentName`、`teamInfo.leadAgent`、`settings.json` 五处必须一致。
