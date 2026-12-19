@@ -255,6 +255,51 @@ grep -rEnE '合规审查员|项目架构师|改名工程师|依赖工程师|打�
 - 适用范围：所有产物（skill 与专家团）。F3 保留英文边界不属于本整改：LICENSE 原文、plugin.json 英文字段、SKILL.md frontmatter 的 `*_en` 字段必须保留英文，不得为通过 F1/F2 而翻译它们
 - 首次解决记录：2026-12-07，依据用户要求补齐规则，非平台驳回
 
+### 工厂包内路径硬编码包名前缀导致知识库读不到
+- 风险类别：可整改
+- 触发条件：工厂 agent 定义或 README 把知识库 / 风险手册 / 校验清单路径写成 `上架变现专家团/知识库/` 这类带包名前缀的相对路径，并声明「相对工作空间根」。当专家团包直接作为工作空间根（工作空间根就是 `上架变现专家团` 本身）时，该路径解析为 `上架变现专家团/上架变现专家团/知识库/`，不存在，合规审查员 Glob 读不到知识库，Phase 1 失效
+- 根因：路径基准假设错误——混淆了「工作空间根」与「专家团包根」。知识库是包内相对路径，包名前缀只在包根为工作空间根的子目录时才成立。实测当前工作空间根即包根，`上架变现专家团/知识库/` 不存在、`知识库/` 存在
+- 解决步骤：1) 全项目去掉 `上架变现专家团/` 前缀，统一写为相对包根的 `知识库/`、`risk-playbook.md`、`spec-checklist.md`；2) 所有文件发现步骤改用递归 Glob（`**/知识库/0*.md`、`**/risk-playbook.md`、`**/spec-checklist.md`），不假设工作空间层级、不硬编码包名；3) 工作区含多个专家团时取与 `.codebuddy-plugin/plugin.json` 同一包根下的那份；4) 定位后用 Glob 返回的实际路径做 Read/Grep，不再拼接假设路径
+- 验证方法：在工程包根执行 `grep -rn '上架变现专家团/知识库\|上架变现专家团/risk-playbook\|上架变现专家团/spec-checklist' --include='*.md'` 应零命中；`python -c "import os;print(os.path.isdir('知识库'))"` 应为 True
+- 适用范围：所有从本机知识库读规则的成员（合规审查员、项目架构师、改名工程师、依赖工程师、打包工程师、主理人）。产物包不受此限——产物按 Phase 5 重新生成，不复制工厂路径
+- 首次解决记录：2026-12-19，工厂自检修复，非平台驳回
+
+### 建仓凭证来源未交代导致 Phase 1 建仓无法执行
+- 风险类别：可整改
+- 触发条件：Phase 1 合规通过后要求用 REST API `POST /user/repos` 建 public 仓库，但项目文档只写「本机已配 SSH」。SSH key 只能用于 git clone/push，不能用于 REST API 建仓；clone 用 HTTPS URL 又需要 token。建仓与推送的凭证来源均不明确，主理人无法确定性地执行
+- 根因：把「git 传输凭证（SSH）」与「GitHub API 凭证（token）」混为一谈，且未区分「工厂自身建仓操作」与「产物内禁止鉴权引导」——后者是 A6/D 节针对产物的规则，不约束工厂自身仓库操作
+- 解决步骤：1) 建仓优先用 `gh` CLI 登录态（`gh auth status` 确认后用 `gh repo create <新名字> --public --confirm`）；2) 备选环境变量 `GITHUB_TOKEN` 走 REST API `POST /user/repos`（header `Authorization: Bearer $GITHUB_TOKEN`）；3) 两者都无则停止建仓并向用户说明，不得假装成功；4) clone/push 一律走 SSH（`git@github.com:shuangquanH/<新名字>.git`），与本机已配 SSH 一致；5) 凭证只在本机使用，绝不写入产物文件，不得 echo 或落盘
+- 验证方法：`grep -rn 'POST /user/repos' agents/ README.md` 的上下文须同时出现 gh CLI 或 `GITHUB_TOKEN` 凭证来源；README 用法与 SOP 的 clone 命令须为 `git@github.com:` 开头
+- 适用范围：使用本工厂在 `shuangquanH` 账号下建仓的运行环境。凭证本身不进入任何产物，不触发 A5/A6 扫描
+- 首次解决记录：2026-12-19，工厂自检修复，非平台驳回
+
+### 依赖仓库公开化责任真空导致 Phase 4 卡住
+- 风险类别：可整改
+- 触发条件：依赖仓库 `private-skill-sdk` 必须为 Public，但 project-architect 手册写「仓库可见性变更不由本角色执行」，dependency-engineer 只「确认并提示用户」不执行，主理人 Phase 4 未承接。发现仓库为 Private 时无人负责执行变更，流程卡住
+- 根因：职责边界表述被误读为「无人负责」——架构师不执行是职责边界，但承接角色（依赖工程师）与主理人门禁未明确写出，形成责任真空
+- 解决步骤：1) 明确依赖工程师为 `private-skill-sdk` 可见性的责任角色（其手册第 3.3 节）；2) 发现 Private 时先经主理人向用户取得知情同意（公开意味着内容对所有访问者可见）；3) 用户同意后由依赖工程师执行 `gh repo edit shuangquanH/private-skill-sdk --visibility public --accept-visibility-change-consequences` 并复核为 PUBLIC；4) 用户拒绝则不得在私有状态下 push，记为未处理项并升级主理人决定是否终止；5) 主理人 Phase 4 加可见性门禁，成功后写入本手册
+- 验证方法：`gh repo view shuangquanH/private-skill-sdk --json visibility` 结果为 `PUBLIC`；SOP 与三份 agent 手册交叉引用一致，无「无人负责」语义
+- 适用范围：依赖迁移到 `private-skill-sdk` 的专家团产物；用户坚持私有依赖的场景按未处理项处理，不得强行公开
+- 首次解决记录：2026-12-19，工厂自检修复，非平台驳回
+
+### skill 产物缺 SKILL.md 生成职责导致 Phase 5 卡住
+- 风险类别：可整改
+- 触发条件：Phase 0 允许产物形态选 skill，但全项目无「新建/生成 SKILL.md」职责定义——打包工程师写「skill 跳过 README，SKILL.md 即说明文档」，却不生成它。当输入是 agent 项目或 B 类想法且产物选 skill 时，Phase 5 校验要求存在 SKILL.md，但无人产出，流程卡死
+- 根因：把「校验 SKILL.md 存在」误当成「SKILL.md 会自动存在」——生成责任在职责链中缺失，只有「输入本来就是 skill」这一条路径能跑通
+- 解决步骤：1) 明确项目架构师是 SKILL.md 的生成责任角色：A 类无 SKILL.md 时基于资产新建、B 类想法依据需求摘要新建（8 项 frontmatter + 结构化正文，见 spec-checklist C1 与知识库 03 第五节）；2) 主理人 Phase 2 下发任务时注明产物形态，A 类 skill 无 SKILL.md 时明确要求新建、B 类 skill 走架构师手册 3.2b 目录树；3) 打包工程师声明「只校验不生成」，发现缺失退回主理人调度架构师补写；4) 目录树按形态分支，skill 不得套用专家团骨架
+- 验证方法：`grep -rniE '(新建|生成|创建).{0,12}SKILL.md' agents/` 在 project-architect.md 有命中；打包工程师手册含「只校验不生成」；Phase 2 指令含形态分支
+- 适用范围：所有 skill 产物（A 类 skill 输入、A 类 agent 项目转 skill、B 类想法生成 skill）。专家团产物不受此限
+- 首次解决记录：2026-12-19，工厂自检修复，非平台驳回
+
+### B 类从零设计专家团缺头像来源导致 B10 校验失败
+- 风险类别：可整改
+- 触发条件：B 类想法从零设计专家团时，架构师手册要求 7 张头像（团队 + 主理人 + 5 成员），但全项目无头像生成职责；工厂自带 7 张头像无任何「复制到产物」动作，且工具集不含图像生成能力。产物 `avatars/` 缺失或路径指向工厂旧 id，Phase 5 B10 判 FAIL
+- 根因：头像来源被默认为「自动生成」或「输入自带」，但 B 类两者皆无；职责链未指定从何获取、如何命名
+- 解决步骤：1) 在架构师手册 3.2 明确 B 类头像来源：用 Bash 从工厂包 `avatars/` 复制 7 张占位头像到产物 `avatars/`，按产物实际成员 id 重命名；2) 同步修正 `plugin.json.avatar` 与 `members[].avatar` 路径为产物实际文件名；3) 在 README「已知限制」标注「头像为占位图，上架前建议替换」；4) 主理人 Phase 5 落盘说明补兜底提示；5) 4.5 头像规范按 A/B 类分支说明来源
+- 验证方法：产物 `avatars/` 含 7 张 512×512、≤500KB 的 PNG，文件名与实际成员 id 一致；`grep -rn 'skill-launch-factory.*png' output/<归档名>/plugin.json` 零命中（旧 id 未残留）
+- 适用范围：B 类想法生成专家团。A 类沿用输入自带头像，交改名工程师同步改名即可
+- 首次解决记录：2026-12-19，工厂自检修复，非平台驳回
+
 ## 写入规则
 
 - 只由主理人在风险成功解决并复审通过后追加。

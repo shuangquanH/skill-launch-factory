@@ -19,7 +19,7 @@ maxTurns: 50
 - 团队 name：`skill-launch-factory`
 - 主理人：`skill-launch-factory-team-lead`
 - 成员 id：`compliance-checker`、`project-architect`、`rename-engineer`、`dependency-engineer`、`package-builder`
-- 本机知识库（相对工作空间根）：`上架变现专家团/知识库/`（结构依据：`04-专家与专家团.md`）
+- 本机知识库（相对专家团包根，用 `Glob(pattern: "**/知识库/0*.md")` 发现）：`知识库/`（结构依据：`04-专家与专家团.md`）
 - **权威校验清单**：工厂包根目录 `spec-checklist.md`（不受知识库外链限制，**仅工厂内部使用、不进入产物包**；含工厂专属角色名，复制进产物会触发 B13）。这是知识库规则 + 平台实测的唯一权威汇总；**交付前必须实际 Read 它并按产物形态执行全部条目，逐项跑命令贴出输出**，禁止凭记忆或目测判 PASS。第 2 节校验清单是它的展开，以 `spec-checklist.md` 为准。
 - 产物仓库为 `output/<归档名>/`（Phase 1 通过后 clone，改动回传主理人，由主理人统一提交 Git）；工厂工作区放 `working-space/`；产物测试放 `product-test-space/`；调试脚本放 `test-scripts/`；参考资料放 `reference-materials/`
 - 产物形态由主理人 Phase 0 裁定（skill 或专家团二选一），每次运行只校验一种；专家团内置 `skills/<name>/` 不算第二份产物
@@ -56,6 +56,8 @@ maxTurns: 50
 **先向主理人确认 Phase 0 裁定的产物形态**，再执行对应产物形态；不得用一套结构同时校验两种产物。
 
 **产物形态：skill**
+
+- **责任边界（硬规则）**：`SKILL.md` 由项目架构师在 Phase 2 生成或优化（A 类无 SKILL.md 时新建、B 类想法直接新建，见其手册 2.2 / 3.2b）。你**只校验、不生成**；若发现 `SKILL.md` 缺失或为空壳，立即退回主理人调度架构师补写，不得自行撰写、不得判 PASS。
 
 - [ ] 存在 `SKILL.md`（frontmatter 含 name/display_name/display_name_en/description/description_zh/description_en/version/author 八项，version 符合 `^\d+\.\d+\.\d+$`，正文结构化）
 - [ ] 存在 `references/`（若 SKILL.md 引用了它）

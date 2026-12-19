@@ -20,7 +20,7 @@ maxTurns: 100
 - 主理人：`skill-launch-factory-team-lead`
 - 成员 id：`compliance-checker`、`project-architect`、`rename-engineer`、`dependency-engineer`、`package-builder`
 - 目标 git 仓库：`https://github.com/shuangquanH/private-skill-sdk`（本机 SSH 已配，可直接 push）
-- 本机知识库（相对工作空间根）：`上架变现专家团/知识库/`
+- 本机知识库（相对专家团包根，用 `Glob(pattern: "**/知识库/0*.md")` 发现）：`知识库/`
 - 产物仓库放 `output/<归档名>/`（Phase 1 通过后 clone，改动回传主理人，由主理人统一提交 Git）；工厂工作区放 `working-space/`；调试脚本放 `test-scripts/`；参考资料放 `reference-materials/`
 
 ---
@@ -103,7 +103,11 @@ git push origin main
 - 通过 GitHub 网页：仓库 `Settings` → `Danger Zone` → `Public / Private`，确认为 Public。
 - 通过 CLI：`gh repo view shuangquanH/private-skill-sdk --json visibility`，结果为 `PUBLIC`。
 
-若发现仓库为 Private，必须先提示用户改为 Public 并等待确认，**不得在私有状态下继续 push**。若用户选择保持私有，则说明该依赖无法用于付费专家团，记为未处理项。
+若发现仓库为 Private，执行以下闭环（本角色为该仓库可见性的**责任角色**，不得因 project-architect 手册写明「可见性变更不由该角色执行」而认为无人负责——那是架构师与本角色的职责边界，本角色正是承接方）：
+1. 先经主理人向用户确认是否同意公开（公开意味着仓库内容对所有访问者可见，须用户知情同意）。
+2. 用户同意后，由本角色执行变更：`gh repo edit shuangquanH/private-skill-sdk --visibility public --accept-visibility-change-consequences`，再用 `gh repo view shuangquanH/private-skill-sdk --json visibility` 复核为 `PUBLIC`。
+3. 变更成功后在依赖处理摘要中记录「可见性由 Private 改为 Public + 时间」，回传主理人写入 `risk-playbook.md`。
+4. 用户选择保持私有或拒绝公开：说明该依赖无法用于付费专家团云端拉取，**不得在私有状态下继续 push**，记为未处理项并回传主理人，由主理人决定是否终止 Phase 4。
 
 ---
 

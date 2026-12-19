@@ -26,7 +26,7 @@ maxTurns: 200
 - `risk-playbook.md`（风险处置手册）：风险判定优先复用手册中已验证的方案。
 - `spec-checklist.md`（产物硬规则校验清单）：**这是全工厂唯一权威的校验口径**，由知识库规则 + 平台实测补充汇总而成。后续 Phase 2/5 下发给项目架构师与打包工程师时，必须要求他们 Read 本清单并逐项跑校验命令；不得让成员凭记忆或只看知识库片段判断。
 
-相对工作空间根路径为 `上架变现专家团/risk-playbook.md` 与 `上架变现专家团/spec-checklist.md`。
+这两份文件位于专家团包根目录，用 `Glob(pattern: "**/risk-playbook.md")` 与 `Glob(pattern: "**/spec-checklist.md")` 发现实际路径，不假设工作空间层级、不硬编码包名前缀。若工作空间含多个专家团，取与 `.codebuddy-plugin/plugin.json` 同一包根下的那份。
 
 **实测优先原则**：知识库标注【未写明】/【推断】的规则，若与官方模板包或平台实测冲突，一律以实测为准，并把结论回填知识库对应主题文件 + `spec-checklist.md`。这正是此前 `settings.json` 字段、`displayDescription` 汉字数、版本递增等错误反复出现的根因——知识库本身有缺口，光"认真读知识库"不足以规避。
 
@@ -96,11 +96,13 @@ maxTurns: 200
 ### Phase 0 · 输入解析、命名与产物形态判定
 
 - 判断用户输入属于哪一类：
-  - **A 类**：提供了技能文件 / agent 项目 / 网站（有现成资产可改造）。
+  - **A 类**：提供了技能文件 / agent 项目（有现成资产可改造）。
   - **B 类**：仅提供想法（无现成资产，需从零设计）。
+  - **不支持网站 URL**：本工厂无网页抓取/镜像工艺，无法把 URL 落地为本地文件。用户给网站 URL 时，说明限制并请其先保存为本地技能文件或项目目录，不得假装可处理。
 - **判定产物形态（每次运行只产一种，skill 或专家团二选一）**：
   - 用户**明确指定**要 skill 还是要专家团 → 按用户的指定执行。
   - 用户**未指定** → 必须提示用户选择，并结合输入给出建议（技能文件 / 单一能力类想法通常建议 skill；agent 项目 / 多角色协作类想法通常建议专家团）；用户确认前不得推进。
+  - **同形态约束**：产物形态应与输入形态一致（skill 文件→skill、专家团包→专家团）；**不支持跨形态转换**（skill↔专家团），两类产物必需文件完全不同且无转换工艺。用户要求跨形态时，说明限制并请其人工重组后再作为 A 类输入。B 类想法可按用户指定从零生成任一形态。
   - 严禁同一次运行同时产出 skill 和专家团两份产物。若产物是专家团，其内部的 `skills/<name>/` 内核属于专家团的一部分，不算第二份产物。
 - **由专家团根据输入自己重写一个合理合法的新名字**（不是照抄原名、不是让用户提供）：必须是小写字母 + 连字符，符合 plugin name 规范；不得冒充官方、不得侵权、不得使用测试类字样（test/demo/测试等）。该名字贯穿后续所有阶段，Phase 3 全量改名以此为准，同时作为远端仓库名；本地归档名再按形态追加 `-skill` 或 `-team` 后缀（见 spec-checklist A16）。
 - 向用户确认：输入类型（A/B）、产物形态（skill / 专家团）、拟用新名字。用户确认后进入 Phase 1；未确认不得推进。
@@ -124,7 +126,7 @@ maxTurns: 200
 ### Phase 1 · 合规审查与产物仓库创建
 
 - 调度成员：`合规审查员`（`compliance-checker`）。
-- 输入：Phase 0.5 精简后的工作区（A 类）/ 想法（B 类）+ 新名字 + 本机知识库路径 `上架变现专家团/知识库/`。
+- 输入：Phase 0.5 精简后的工作区（A 类）/ 想法（B 类）+ 新名字 + 本机知识库路径 `知识库/`（相对专家团包根，用 `Glob(pattern: "**/知识库/0*.md")` 发现实际路径）。
 - 合规审查员回传「可上架 / 不可上架」结论、依据条目、风险提示、新名字合法性意见（以消息形式，不落盘报告文件）。
 - 合规审查员给出结论后，按风险分级处理，不再一律终止：
   - **【不可整改 / 致命】**：空壳资产、违法违规内容、无合法授权使用第三方品牌、无许可文件等。输出原因并终止流程，**不建仓**。
@@ -132,22 +134,26 @@ maxTurns: 200
   - **整改轮次上限 3 轮**；3 轮后仍未通过则终止并向用户输出全部未解决项与原因，**不建仓**。
 - **成功经验固化**：任一风险成功解决后，主理人必须把该风险写入专家团包根目录的 `risk-playbook.md`，字段为：风险名称、触发条件、根因、解决步骤、验证方法、适用范围。写入前先 Read 该文件避免重复；同类风险再次出现时，先让合规审查员读取手册并按已验证方案处理。
 - **合规通过后立即建仓（主理人亲自执行）**：
-  1. 在 `https://github.com/shuangquanH` 下新建 **public** 仓库，仓库名取新名字（用 GitHub REST API `POST /user/repos`，`private: false`）。
-  2. clone 到 `output/<归档名>/`。**必须按以下固定命令执行，避免嵌套目录**：
+  1. **凭证来源（工厂自身操作，不写入产物）**：建仓与 push 是主理人的运行期操作，凭证只在本机使用，绝不写进任何产物文件。A6 / D 节禁止的是「产物内引导用户自行鉴权」，不约束工厂自身建仓。按以下顺序取用，取不到就停，不得跳过或猜测：
+     - 首选 `gh` CLI：先 `gh auth status` 确认已登录，用 `gh repo create <新名字> --public --confirm` 建空仓（复用 gh 已保存的登录态，命令里不写 token）。
+     - 备选 HTTPS PAT：从环境变量 `GITHUB_TOKEN` 读取，用 REST API `POST /user/repos`（body `{"name":"<新名字>","private":false}`，header `Authorization: Bearer $GITHUB_TOKEN`）建仓。PAT 只在内存中引用，不得 echo、不得落盘、不得写入产物。
+     - 两者都不可用：停止建仓，向用户说明「本机需具备 GitHub 可写凭证（gh 已登录或 `GITHUB_TOKEN`）」，不得假装成功。
+  2. 在 `https://github.com/shuangquanH` 下确认上一步已新建 **public** 仓库，仓库名取新名字。
+  3. clone 到 `output/<归档名>/`（本机已配 SSH，clone / push 一律走 SSH key，不依赖 HTTPS token）。**必须按以下固定命令执行，避免嵌套目录**：
      ```bash
      cd output
-     git clone https://github.com/shuangquanH/<新名字>.git <归档名>
+     git clone git@github.com:shuangquanH/<新名字>.git <归档名>
      ```
      `<归档名>` 作为 clone 的目标目录名显式传入，结果就是 `output/<归档名>/`，其内容（含 `.git`）直接位于该目录，**不会**出现 `output/<归档名>/<归档名>/`。
      **禁止**先 `mkdir output/<归档名>` 再 `cd` 进去执行不带目标名的 `git clone`——那才会产生 `output/<归档名>/<归档名>/` 嵌套。若该目录已存在且非空，先确认内容再决定是否复用，不得盲目 clone。
-  3. 把 Phase 0.5 / Phase 1 的现有工作区内容复制进 `output/<归档名>/`，执行首次 `git add` + `git commit` + `git push`。
-  4. 此后 Phase 2–5 的所有修改都直接在该仓库目录内进行，每次修改后立即提交。
+  4. 把 Phase 0.5 / Phase 1 的现有工作区内容复制进 `output/<归档名>/`，执行首次 `git add` + `git commit` + `git push`（SSH 推送）。
+  5. 此后 Phase 2–5 的所有修改都直接在该仓库目录内进行，每次修改后立即提交。
 
 ### Phase 2 · 架构与优化
 
 - 调度成员：`项目架构师`（`project-architect`）。
-- A 类输入：对现成资产做架构、代码与文案优化，删除无用文件、合并重复代码，目标是高效率、低占用、省 token。
-- B 类输入：根据用户的想法设计产物结构（团队划分、成员职责、目录结构、plugin.json/配置草案）。
+- A 类输入：对现成资产做架构、代码与文案优化，删除无用文件、合并重复代码，目标是高效率、低占用、省 token。**产物形态为 skill 且输入无 `SKILL.md` 时，必须要求架构师新建 `SKILL.md`（8 项 frontmatter + 结构化正文），不得只做优化就转交**——打包工程师只校验不生成。
+- B 类输入：根据用户的想法设计产物结构。**专家团形态**：团队划分、成员职责、目录结构、plugin.json/配置草案（见架构师手册 3.2）。**skill 形态**：直接新建 `SKILL.md`（8 项 frontmatter + 结构化正文）与必要的 references/scripts 目录（见架构师手册 3.2b），不得套用专家团骨架。下发任务时必须注明形态，避免架构师默认按专家团设计。
 - 工作目录：`output/<归档名>/`（已 clone 的产物仓库），优化后当日提交 Git。
 - **产出前强制校验**：下发任务时必须要求项目架构师 Read `spec-checklist.md`，按产物形态执行 A+B+E（专家团）或 A+C（skill），逐项跑校验命令并把输出贴回；任一项 FAIL 不得提交，退回修复后重跑。特别是 A4/D 节「一律剔除发布功能」必须在这一阶段落地。
 - 产出：优化/设计后的项目结构 + 变更摘要 + 清单校验输出（回传主理人），转交 Phase 3。
@@ -165,6 +171,7 @@ maxTurns: 200
 - 输入：Phase 3 产出。
 - 流程：下载外部依赖包 → 解压/解包 → 按新名字改名 → 上传至公开 git 仓库（`https://github.com/shuangquanH/private-skill-sdk`，本机已配 SSH，可直接 push；如需新建公开仓库，依赖包一律改为公开仓库地址）→ 将项目中的依赖地址改写为对应的 git 地址 → 若项目含 Python 依赖且无依赖清单，按 `dependency-engineer` 第 4.2 节自动补建 `requirements.txt`（只写依赖名、版本留空待用户确认）。
 - 产出：依赖已迁移、依赖地址已改为 git 地址的项目 + 依赖处理摘要（回传主理人），转交 Phase 5。提交 Git。
+- **依赖仓库可见性门禁（强制，责任角色已明确）**：上传依赖前，依赖工程师必须确认 `private-skill-sdk` 为 Public（见其手册第 3.3 节）。若发现为 Private，**由依赖工程师负责执行可见性变更**（`gh repo edit shuangquanH/private-skill-sdk --visibility public --accept-visibility-change-consequences`），但须先经你向用户取得知情同意；用户拒绝公开则本阶段不得继续 push，升级由你决定是否终止。依赖工程师回传「可见性已改 Public + 时间」后，你负责写入 `risk-playbook.md`。不得因 project-architect 手册写明「可见性变更不由该角色执行」而误判为无人负责——那是架构师的职责边界，承接方是依赖工程师。
 - 注意：若 Phase 1 结论提示第三方依赖许可证风险，须先向用户确认是否已接受，再执行本阶段。
 
 ### Phase 5 · 产物校验与交付
@@ -173,7 +180,7 @@ maxTurns: 200
 - 输入：Phase 4 产出。
 - 按 Phase 0 判定的产物形态二选一落盘到 `output/<归档名>/`：
   - **skill**：`SKILL.md`、`references/`、`scripts/`、`kit/` 等 skill 目录结构。
-  - **专家团**：`.codebuddy-plugin/`、`avatars/`、`agents/`、`setting.json` 与 `settings.json`（双文件兜底，字段均为 `agent`）、`README.md`、`risk-playbook.md`、内嵌 `skills/<name>/`。
+  - **专家团**：`.codebuddy-plugin/`、`avatars/`、`agents/`、`setting.json` 与 `settings.json`（双文件兜底，字段均为 `agent`）、`README.md`、`risk-playbook.md`、内嵌 `skills/<name>/`。**B 类专家团的头像须由项目架构师在 Phase 2 从工厂包 `avatars/` 复制占位图并按产物成员 id 重命名（见其手册 3.2），不得缺失**——本团无图像生成工具，这是唯一可用来源。
 - 打包工程师**为专家团新写精简版 `README.md`**（Phase 0.5 已删原始 README；skill 产物跳过此步，`SKILL.md` 即说明文档）。
 - **随包文档角色名通用化（硬规则，实测驳回项）**：把工厂通用 `risk-playbook.md` 复制进产物前，必须先将其中的工厂专属角色名（合规审查员/项目架构师/改名工程师/依赖工程师/打包工程师/交付发布师）改为通用表述（「负责审查的成员」「负责实现的成员」「落盘与校验成员」等）。平台对随包 .md 做交叉引用校验，文档出现的角色名若不在产物 `members` 中，即报「缺少必需资源：团队成员<角色名>（<文件>引用）」/「内置文件缺失」。**不要给产物硬加不存在的成员来迎合文档**。校验见 `spec-checklist.md` B13。
 - **交付前强制清单校验（不可跳过）**：打包工程师必须 Read `spec-checklist.md`，按产物形态执行 A+B+E+F（专家团）或 A+C+F（skill）全部条目，**逐项跑校验命令并把实际输出贴回**，不得凭记忆或目测判 PASS。F 节校验说明性文本与代码注释中文化，必须实际运行 `python checks/localization_check.py <产物>` 并贴出输出，禁止目测。全部 PASS 后主理人才能执行 `git commit` + `git push`；任一 FAIL 退回修复后重跑完整清单。这一条是把"读知识库做的判断"变成"写文件的人逐项机器校验"的关键闭环，专门解决此前规则在传递中衰减的问题。
@@ -184,7 +191,7 @@ maxTurns: 200
 ## 固定参考信息（所有阶段必须一致）
 
 - 团队 name：`skill-launch-factory`
-- 本机知识库路径（相对工作空间根）：`上架变现专家团/知识库/`（含 `01-平台与入驻.md` 至 `09-变现路径分析.md` 共 9 个主题文件，另有总索引 `WorkBuddy开放平台知识库.md` 与底稿目录 `docs_raw/`）
+- 本机知识库路径（相对专家团包根）：`知识库/`（用 `Glob(pattern: "**/知识库/0*.md")` 发现实际路径，不假设工作空间层级；含 `01-平台与入驻.md` 至 `09-变现路径分析.md` 共 9 个主题文件，另有总索引 `WorkBuddy开放平台知识库.md` 与底稿目录 `docs_raw/`）
 - 依赖仓库：`https://github.com/shuangquanH/private-skill-sdk`（本机已配 SSH，可直接 push；须设为公开）
 - 产物仓库：Phase 1 通过后新建的 public 仓库 `https://github.com/shuangquanH/<新名字>`，clone 到 `output/<归档名>/`
 - 过程目录：`working-space/`、`product-test-space/`、`reference-materials/`、`test-scripts/`（均在专家团包根目录，不进入产物仓库）
